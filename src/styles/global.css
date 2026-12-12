@@ -15,12 +15,12 @@
 
 :root {
   --bg:#f8faff; --fg:#101c35; --muted:#485a74; --faint:#d3deee;
-  --accent:#1854db; --wave:#1455f5; --sky:#55b4ff;
+  --accent:#1854db;
   color-scheme:light;
 }
 :root[data-theme="dark"] {
   --bg:#0b1220; --fg:#eef4ff; --muted:#afc0dc; --faint:#283852;
-  --accent:#83b5ff; --wave:#508aff; --sky:#71dcff;
+  --accent:#83b5ff;
   color-scheme:dark;
 }
 /* Toggle icon: show the sun in dark mode (click for light), the moon in light mode. */
@@ -55,68 +55,25 @@ html {
   background-size: 100% 1px;
 }
 
-/* Gentle staggered fade-in on load. */
-.reveal {
-  animation: reveal 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--i, 0) * 90ms);
-}
-
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
 body {overflow-x:clip}
 html {overflow-x:clip}
-.shell {width:min(84%,1190px);margin:auto}
+.shell {width:min(84%,1190px);margin:auto;overflow-wrap:anywhere}
 .skip {position:fixed;top:-5rem;background:var(--bg);padding:1rem;z-index:3}
 .skip:focus {top:0}
 :focus-visible {outline:2px solid var(--accent);outline-offset:4px}
-.bar,.brand,nav,.actions,.actions a,h2 {display:flex;align-items:center}
-.bar {height:96px;gap:3rem;border-bottom:1px solid var(--faint)}
-.brand {width:44px;height:44px;margin-right:auto}
-nav {gap:clamp(1rem,3vw,2.6rem);font-size:.925rem;font-weight:500}
-nav a {line-height:44px}
-nav a[aria-current="location"] {
-  background:linear-gradient(var(--accent),var(--accent)) center calc(50% + 13px) / 100% 2px no-repeat;
-}
-.hero {position:relative;padding:clamp(4rem,6.8vw,6.4rem) 0}
-.copy {position:relative;z-index:1;width:48%}
+a:hover {color:var(--accent)}
 h2 span {color:var(--accent);font:500 .8rem var(--font-mono);text-transform:uppercase;letter-spacing:.1em}
-.hero h1 {font-size:min(7.5vw,6.6rem);line-height:1;text-wrap:balance;letter-spacing:-.068em;font-weight:625;margin:1.65rem 0 1.8rem -.052em}
-.actions span,a:hover {color:var(--accent)}
-.intro {max-width:25em;font-size:clamp(1rem,1.4vw,1.23rem);line-height:1.55;color:var(--muted);text-wrap:pretty;letter-spacing:-.013em}
-.actions {flex-wrap:wrap;gap:.5rem clamp(1rem,2vw,2rem);margin-top:2.1rem;font-size:.94rem;font-weight:550}
-.destinations {display:flex;flex-wrap:wrap;gap:inherit}
-.actions a {gap:.65rem;min-height:50px}
-.actions span {font-size:1.3rem}
-.primary {background:var(--accent);color:var(--bg);padding:0 1.25rem;border-radius:9px}
-.primary:hover {background:var(--fg);color:var(--bg)}
-h2 {gap:1.15rem;align-self:start;font-size:1.9rem;font-weight:580;letter-spacing:-.05em;line-height:1.2;scroll-margin:30px}
+h2 {display:flex;align-items:center;gap:1.15rem;align-self:start;font-size:1.9rem;font-weight:580;letter-spacing:-.05em;line-height:1.2;scroll-margin:30px}
 h2 span {display:flex;align-items:center;gap:1rem}
 h2 span::after {content:"";width:30px;height:1px;background:currentColor}
 @media(max-width:1000px){
   .shell {width:90%}
-  .bar {gap:1.4rem}
-  .actions {gap:1.25rem}
 }
 @media(max-width:800px){
   .shell {max-width:560px;width:88%}
-  .bar {height:auto;flex-wrap:wrap;gap:0 8px;padding:8px 0 2px}
-  nav {width:100%;order:3;justify-content:space-between;gap:.5rem;white-space:nowrap;font-size:clamp(.76rem,3.5vw,.92rem)}
-  .hero {padding:2.75rem 0 1.6rem}
-  .copy {width:100%}
-  .hero h1 {font-size:min(16vw,6.8rem);margin:1.25rem 0}
-  .actions {gap:.4rem 3vw;margin-top:1.5rem;font-size:clamp(.8rem,3.6vw,.94rem)}
-  .primary {padding:0 .85rem}
-  .actions a {gap:.4rem}
-  .intro {max-width:none}
-  .brand img {width:34px}
 }
 @media(prefers-reduced-motion:no-preference){html {scroll-behavior:smooth}}
-@media(prefers-reduced-motion:reduce){.reveal {animation:none}.link {transition:none}}
+@media(prefers-reduced-motion:reduce){.link {transition:none}}
 
 /* Center each node on the first date line. Row padding carries the
    connector through the space between roles. */

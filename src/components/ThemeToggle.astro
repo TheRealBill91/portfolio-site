@@ -15,6 +15,7 @@
 </button>
 
 <style>
+  :global(html:not([data-theme])) button { display:none }
   button::before {
     content: "";
     position: absolute;
@@ -25,11 +26,6 @@
   }
   button:hover::before { background: var(--faint) }
   svg { position: relative }
-
-  @media (max-width: 800px) {
-    button { margin-right: -4px }
-    button::before { inset: 4px }
-  }
 </style>
 
 <script>
@@ -38,9 +34,18 @@
   const root = document.documentElement;
   const button = document.getElementById("theme-toggle");
 
+  function syncLabel() {
+    if (!button) return;
+    const mode = root.dataset.theme === "dark" ? "light" : "dark";
+    button.title = `Switch to ${mode} mode`;
+    button.setAttribute("aria-label", button.title);
+  }
+  syncLabel();
+
   button?.addEventListener("click", () => {
     const next = root.dataset.theme === "dark" ? "light" : "dark";
     root.dataset.theme = next;
+    syncLabel();
     sessionStorage.setItem("theme", next);
   });
 
@@ -49,6 +54,7 @@
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (event) => {
     if (!sessionStorage.getItem("theme")) {
       root.dataset.theme = event.matches ? "dark" : "light";
+      syncLabel();
     }
   });
 </script>

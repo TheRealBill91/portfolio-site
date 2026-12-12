@@ -50,29 +50,7 @@ Sizes are in KiB, rounded to one decimal.
 | Phone | 402 × 874 | 68.6 | 22.7 |
 | Phone | 804 × 1748 | 231.5 | 68.3 |
 
-Use a single `picture` for the active theme. This daylight example switches composition at 767 CSS pixels and lets the browser choose the resolution for each composition. Set the night sources together for a nighttime render. Keep the art and object links in the same box and preserve the selected composition’s aspect ratio.
-
-```html
-<picture>
-  <source
-    media="(max-width: 767px)"
-    srcset="/computer-room/phone-day-402.webp 402w, /computer-room/phone-day-804.webp 804w"
-    sizes="100vw"
-    width="402"
-    height="874"
-  >
-  <img
-    src="/computer-room/desktop-day-1512.webp"
-    srcset="/computer-room/desktop-day-756.webp 756w, /computer-room/desktop-day-1512.webp 1512w"
-    sizes="100vw"
-    width="1512"
-    height="982"
-    alt=""
-  >
-</picture>
-```
-
-The illustrated homepage and its object links are tracked in [issue #7](https://github.com/TheRealBill91/portfolio-site/issues/7).
+[Room.astro](../../src/components/Room.astro) selects the active theme and resolution with CSS so changing the theme updates the room in the same paint. Below 700 CSS pixels it uses the portrait composition. At 1× it uses the smaller export when the rendered width fits. The navigation box reserves the artwork’s aspect ratio and positions the object links as percentages of that same box. On short phones the foreground below the journal can be cropped. At large text sizes the labels sit directly on the objects when there is too little space for arrows.
 
 ## Artwork review
 
