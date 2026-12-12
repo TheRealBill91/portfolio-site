@@ -14,3 +14,9 @@ npm run build    # type-checks, then outputs static files to dist/
 ```
 
 Deploy: connect this repo in Cloudflare (Workers & Pages) with build command `npm run build` and output `dist`, or run `npx wrangler deploy` after building.
+
+## Staging
+
+Run `npm run deploy:staging` with Wrangler authenticated to build the current working tree and publish it to [the staging Worker](https://portfolio-site-staging.bc35786.workers.dev). This is a manual deployment. The URL is public, and the hostname-specific rule in `public/_headers` asks crawlers to skip it.
+
+The staging command uses `wrangler.staging.jsonc`. A plain `npx wrangler deploy` uses the production domains in `wrangler.jsonc`.
