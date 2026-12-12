@@ -25,6 +25,14 @@ import ThemeToggle from "./ThemeToggle.astro";
     </div>
   </div>
   <nav class="desk" aria-label="Explore the room">
+    {["day", "night"].map(time => (
+      <picture class={time}>
+        <source media="(width <= 402px) and (resolution <= 1dppx)" srcset={`/computer-room/phone-${time}-402.webp`} />
+        <source media="(width < 700px)" srcset={`/computer-room/phone-${time}-804.webp`} />
+        <source media="(width <= 756px) and (resolution <= 1dppx)" srcset={`/computer-room/desktop-${time}-756.webp`} />
+        <img src={`/computer-room/desktop-${time}-1512.webp`} alt="" />
+      </picture>
+    ))}
     {profile.destinations.map(({ href, label }) => (
       <a href={href}>
         <span>
@@ -38,13 +46,19 @@ import ThemeToggle from "./ThemeToggle.astro";
   </nav>
 </div>
 
+<script>
+  // Keep a painted room visible if the other plate is still in flight.
+  for (const image of document.querySelectorAll<HTMLImageElement>(".desk picture img")) {
+    const ready = () => image.parentElement?.classList.add("loaded");
+    if (image.complete && image.naturalWidth) ready();
+    else image.addEventListener("load", ready, { once: true });
+  }
+</script>
+
 <style>
   .room {
+    --lighting-time: 480ms;
     --wall: #b0d6f4;
-    --desktop: url("/computer-room/desktop-day-1512.webp");
-    --small: url("/computer-room/desktop-day-756.webp");
-    --phone: url("/computer-room/phone-day-804.webp");
-    --compact: url("/computer-room/phone-day-402.webp");
     position: relative;
     isolation: isolate;
     overflow: clip;
@@ -54,10 +68,6 @@ import ThemeToggle from "./ThemeToggle.astro";
   }
   :global([data-theme="dark"]) .room {
     --wall: #243046;
-    --desktop: url("/computer-room/desktop-night-1512.webp");
-    --small: url("/computer-room/desktop-night-756.webp");
-    --phone: url("/computer-room/phone-night-804.webp");
-    --compact: url("/computer-room/phone-night-402.webp");
     color: #ffebc6;
   }
 
@@ -94,10 +104,6 @@ import ThemeToggle from "./ThemeToggle.astro";
   .brand { margin-right: auto; justify-content: center; width: 44px }
   .brand img { filter: brightness(.45) }
   :global([data-theme="dark"]) .brand img { filter: brightness(0) invert(1) }
-  header :global(#theme-toggle) {
-    color: inherit;
-    background: color-mix(in srgb, var(--bg) 65%, transparent);
-  }
   .welcome {
     margin: auto;
     padding: 1.4cqw 0 max(2cqw, 4.6rem - 5.5cqw);
@@ -137,8 +143,31 @@ import ThemeToggle from "./ThemeToggle.astro";
     position: absolute;
     inset: auto 0 0;
     aspect-ratio: 1512 / 982;
-    background: var(--desktop) center / 100% 100%;
     pointer-events: none;
+  }
+  picture, picture img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* Fade only the top plate so the wall never bleeds through the furniture. */
+  .night { opacity: 0 }
+  :global([data-theme="dark"]) .night { opacity: 1 }
+  :global([data-theme="dark"]) .desk:not(:has(.night.loaded)) .day {
+    filter: brightness(.32) saturate(.7);
+  }
+  :global([data-theme="light"]) .desk:not(:has(.day.loaded)) .night.loaded {
+    /* Let the light wall show through while daylight artwork loads. */
+    opacity: .35;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .room:has(.day.loaded):has(.night.loaded) {
+      /* Flip the ink at mid-fade instead of blending it into the wall. */
+      transition: background-color var(--lighting-time) ease-in-out,
+                  color var(--lighting-time) steps(2, jump-none);
+    }
+    .desk:has(.day.loaded) .night.loaded { transition: opacity var(--lighting-time) ease-in-out }
   }
   .desk a {
     position: absolute;
@@ -187,9 +216,6 @@ import ThemeToggle from "./ThemeToggle.astro";
   @container (width < 60rem) {
     header nav { display: none }
   }
-  @media (width <= 756px) and (resolution <= 1dppx) {
-    .desk { background-image: var(--small) }
-  }
   @media (width < 700px) {
     /* Trim only the foreground below the journal on shorter screens. */
     .room { --crop: clamp(-39cqw, 58svh - 109.9cqw, 0px) }
@@ -209,15 +235,11 @@ import ThemeToggle from "./ThemeToggle.astro";
     p { font-size: max(1.1rem, 4.8cqw); margin-top: 1.5em }
     .desk {
       aspect-ratio: 402 / 874;
-      background-image: var(--phone);
       bottom: var(--crop);
     }
     .desk a[href="#about"] { left: 10.7%; top: 70.48%; width: 36.57%; height: 7.21% }
     .desk a[href="#experience"] { left: 40.05%; top: 54.35%; width: 53.73%; height: 13.04% }
     .desk a { font-size: max(1rem, 4.4cqw) }
-    @media (width <= 402px) and (resolution <= 1dppx) {
-      .desk { background-image: var(--compact) }
-    }
     @container (width < 20rem) {
       .desk a span, .desk [href="#experience"] span {
         left: 50%;

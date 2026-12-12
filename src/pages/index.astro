@@ -45,13 +45,21 @@ const pad = (n: number) => String(n).padStart(2, "0");
     <meta name="theme-color" content="#f8faff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)" />
     <script is:inline>
-      // Runs before first paint. Follows the device's light/dark setting; a toggle
-      // choice only lasts for the current visit (sessionStorage), so each new visit
-      // goes back to matching the device. Also clears the old, permanent choice.
-      localStorage.removeItem("theme");
-      document.documentElement.dataset.theme =
-        sessionStorage.getItem("theme") ??
-        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      // Resolve before paint, even when the browser blocks storage.
+      const root = document.documentElement;
+      let choice;
+      try {
+        choice = sessionStorage.getItem("theme");
+      } catch {}
+      if (choice === "light" || choice === "dark") {
+        root.dataset.theme = choice;
+        root.dataset.manualTheme = "";
+      } else {
+        root.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      try {
+        localStorage.removeItem("theme"); // Retire the old permanent preference.
+      } catch {}
     </script>
   </head>
 
