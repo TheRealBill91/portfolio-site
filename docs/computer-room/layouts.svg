@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1986 2116" width="1986" height="2116" role="img" aria-labelledby="title desc">
+  <title id="title">Computer room layout studies</title>
+  <desc id="desc">Day above night. Laptop on the left, phone on the right. Solid outlines reserve controls, dashed outlines reserve copy. The monitor sits above and to the right of the journal in both views.</desc>
+  <style>
+    text { font: bold 24px Helvetica, Arial, sans-serif; fill:currentColor; text-anchor:middle }
+    .day { color:#102848; --wall:#d5eafa; --sky:#74bfe9; --leaf:#478255; --oak:#cb8d53; --shade:#875132; --screen:#80c2ec; --light:#ffda8d }
+    .night { color:#ffe8b9; --wall:#102039; --sky:#273f69; --leaf:#21494a; --oak:#875032; --shade:#522e24; --screen:#366bb1; --light:#ffb349 }
+    .wall { fill:var(--wall) } .leaf { fill:var(--leaf) } .oak { fill:var(--oak) } .shade { fill:var(--shade) }
+    .controls,.copy { stroke:currentColor; stroke-width:2; fill:none }
+    .copy { stroke-dasharray:10 8 }
+    .script { font:bold italic 100px Georgia,serif }
+    .tag { fill:#ffedc8; stroke:#172a41; stroke-width:3 }
+    .label { fill:#172a41 }
+    .phone text { font-size:18px } .phone .script { font-size:60px }
+    .caption { font: bold 26px monospace; letter-spacing:3px; fill:#25364b; text-anchor:start }
+  </style>
+  <defs>
+    <g id="monitor">
+      <path fill="#142339" d="M170 200h60v36h60v12H110v-12h60z"/>
+      <rect width="400" height="218" rx="10" fill="#112038"/>
+      <path fill="var(--screen)" d="M12 12h376v189H12z"/>
+      <path fill="#29527b" d="M12 160l96-95 110 100 78-82 92 80v38H12z"/>
+      <path fill="#d9eeff" d="M69 104l39-39 44 40-42-16-13 12-8-6z"/>
+      <path fill="#142f50" d="M12 143l113 41 115-44 40 15 108-39v85H12z"/>
+    </g>
+    <g id="journal" stroke="#412d26" stroke-width="5" stroke-linejoin="round">
+      <path fill="#ffebc3" d="M0 87L32 8Q89 -9 132 12Q184 -9 232 8L264 87Q194 73 132 96Q75 73 0 87Z"/>
+      <path fill="none" d="M132 12v84M46 30h59M41 48h62M157 30h52M157 48h61" opacity=".5"/>
+    </g>
+    <g id="lamp">
+      <path stroke="#233348" stroke-width="14" fill="none" d="M0 260h98m-49 0L5 81 102 0"/>
+      <path fill="var(--light)" opacity=".35" d="M88 40l-40 216h330L167 61z"/>
+      <path fill="#27374c" d="M69 37Q139 -58 181 73z"/>
+      <path stroke="var(--light)" stroke-width="10" d="M78 41l97 31"/>
+    </g>
+    <g id="wide">
+      <rect class="wall" width="1512" height="982"/>
+      <path fill="var(--sky)" d="M0 0h302v710H0z"/>
+      <path class="leaf" d="M0 0h354v66h-43v64h-95v78h-66v-62H66v130H0zM0 530h90v42h84V470h128v240H0z"/>
+      <path class="shade" d="M133 0h18v700h-18zM0 330h300v18H0zM292 0h24v700h-24zM0 684h344v28H0z"/>
+      <path class="shade" d="M1240 180h272v580h-272z"/>
+      <path class="oak" d="M1240 180h272v20h-272zm0 220h272v20h-272zm0 198h272v20h-272z"/>
+      <path fill="#dfcba4" d="M1306 235h148v124h-148zm0 130h148v22h-148z"/>
+      <path fill="#192d41" d="M1323 250h114v78h-114z"/>
+      <path class="leaf" d="M1168 106h103V64h99v66h94v50h-194v112h-48V173h-54z"/>
+      <path class="shade" d="M0 789h1512v193H0z"/>
+      <path class="oak" d="M0 712h1512v160H0z"/>
+      <use xlink:href="#lamp" transform="translate(354 456)"/>
+      <use xlink:href="#monitor" transform="translate(564 508) scale(.84)"/>
+      <use xlink:href="#monitor" transform="translate(906 508) scale(.84)"/>
+      <use xlink:href="#journal" x="354" y="743"/>
+      <path fill="#293950" d="M727 746h322l32 69H696z"/>
+      <rect class="controls" x="396" y="22" width="720" height="68" rx="10"/>
+      <text x="443" y="64">BC</text><text x="627" y="64">About me</text><text x="787" y="64">My work</text>
+      <text x="950" y="64">LinkedIn ↗</text><text x="1066" y="64">◐</text>
+      <rect class="copy" x="380" y="126" width="752" height="272" rx="10"/>
+      <text class="script" x="756" y="243">Hey, I’m Bill.</text>
+      <text x="756" y="313">I’m into computers, AI, and</text><text x="756" y="346">figuring out how things work.</text>
+      <path class="tag" d="M967 431h186v54h-70l-12 17-12-17h-92z"/>
+      <text class="label" x="1060" y="467">My work</text>
+      <path class="tag" d="M264 622h178v54h-36l45 61-69-61H264z"/>
+      <text class="label" x="353" y="658">About me</text>
+    </g>
+    <g id="portrait" class="phone">
+      <rect class="wall" width="402" height="874"/>
+      <path class="leaf" d="M0 82h49v30H28v83H0zM402 232h-20v40h-16v43h36z"/>
+      <path class="shade" d="M0 650h402v224H0z"/>
+      <path class="oak" d="M0 621h402v147H0z"/>
+      <use xlink:href="#lamp" transform="translate(14 431) scale(.75)"/>
+      <use xlink:href="#monitor" transform="translate(130 462) scale(.65)"/>
+      <use xlink:href="#journal" transform="translate(20 658) scale(.73)"/>
+      <path fill="#293950" d="M238 661h164v46H223z"/>
+      <rect class="controls" x="16" y="16" width="370" height="56" rx="8"/>
+      <text x="49" y="51">BC</text><text x="243" y="51">LinkedIn ↗</text><text x="349" y="51">◐</text>
+      <rect class="copy" x="44" y="120" width="314" height="226" rx="8"/>
+      <text class="script" x="201" y="186">Hey, I’m</text><text class="script" x="201" y="245">Bill.</text>
+      <text x="201" y="290">I’m into computers, AI, and</text><text x="201" y="316">figuring out how things work.</text>
+      <path class="tag" d="M209 397h125v46h-46l-10 14-10-14h-59z"/>
+      <text class="label" x="271" y="427">My work</text>
+      <path class="tag" d="M10 582h116v46h-30l10 24-30-24H10z"/>
+      <text class="label" x="68" y="612">About me</text>
+    </g>
+    <g id="pair">
+      <use xlink:href="#wide" x="24"/>
+      <use xlink:href="#portrait" x="1560"/>
+    </g>
+  </defs>
+  <rect width="1986" height="2116" fill="#f7f5ef"/>
+  <text class="caption" x="24" y="44">01 / DAY     MACBOOK PRO 14″</text>
+  <text class="caption" x="1560" y="44">IPHONE 17</text>
+  <use class="day" xlink:href="#pair" y="64"/>
+  <text class="caption" x="24" y="1090">02 / NIGHT   MACBOOK PRO 14″</text>
+  <text class="caption" x="1560" y="1090">IPHONE 17</text>
+  <use class="night" xlink:href="#pair" y="1110"/>
+</svg>

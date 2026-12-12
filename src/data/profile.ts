@@ -27,8 +27,12 @@ export const profile = {
   headline: `${currentTitle} — ${currentSubtitle}`,
   linkedin: "https://www.linkedin.com/in/bill-cummings-jr-b915b2203",
 
-  intro:
-    "I turn alarms, tickets, and outage data into reports that help network teams spot recurring problems and decide what to fix next.",
+  greeting: "Hey, I’m Bill.",
+  intro: "I’m into computers, AI, and figuring out how things work.",
+  destinations: [
+    { label: "About me", href: "#about" },
+    { label: "My work", href: "#experience" },
+  ],
 
   about: [
     "At i3 Broadband, I look for patterns across incidents. When the same alarm keeps coming back, I want to know what the tickets say, who was affected, and whether the fix held.",

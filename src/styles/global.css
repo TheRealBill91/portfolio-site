@@ -74,7 +74,7 @@ html {overflow-x:clip}
 .skip {position:fixed;top:-5rem;background:var(--bg);padding:1rem;z-index:3}
 .skip:focus {top:0}
 :focus-visible {outline:2px solid var(--accent);outline-offset:4px}
-.bar,.brand,nav,.actions,.actions a,.role,h2 {display:flex;align-items:center}
+.bar,.brand,nav,.actions,.actions a,h2 {display:flex;align-items:center}
 .bar {height:96px;gap:3rem;border-bottom:1px solid var(--faint)}
 .brand {width:44px;height:44px;margin-right:auto}
 nav {gap:clamp(1rem,3vw,2.6rem);font-size:.925rem;font-weight:500}
@@ -84,13 +84,12 @@ nav a[aria-current="location"] {
 }
 .hero {position:relative;padding:clamp(4rem,6.8vw,6.4rem) 0}
 .copy {position:relative;z-index:1;width:48%}
-.role,h2 span {color:var(--accent);font:500 .8rem var(--font-mono);text-transform:uppercase;letter-spacing:.1em}
-.role {gap:14px}
-.role::before {content:"";width:32px;height:2px;background:currentColor}
-h1 {font-size:min(8.1vw,7.4rem);line-height:.93;letter-spacing:-.068em;font-weight:625;margin:1.65rem 0 1.8rem -.052em}
-h1 span,.actions span,a:hover {color:var(--accent)}
+h2 span {color:var(--accent);font:500 .8rem var(--font-mono);text-transform:uppercase;letter-spacing:.1em}
+.hero h1 {font-size:min(7.5vw,6.6rem);line-height:1;text-wrap:balance;letter-spacing:-.068em;font-weight:625;margin:1.65rem 0 1.8rem -.052em}
+.actions span,a:hover {color:var(--accent)}
 .intro {max-width:25em;font-size:clamp(1rem,1.4vw,1.23rem);line-height:1.55;color:var(--muted);text-wrap:pretty;letter-spacing:-.013em}
-.actions {gap:2rem;margin-top:2.1rem;font-size:.94rem;font-weight:550}
+.actions {flex-wrap:wrap;gap:.5rem clamp(1rem,2vw,2rem);margin-top:2.1rem;font-size:.94rem;font-weight:550}
+.destinations {display:flex;flex-wrap:wrap;gap:inherit}
 .actions a {gap:.65rem;min-height:50px}
 .actions span {font-size:1.3rem}
 .primary {background:var(--accent);color:var(--bg);padding:0 1.25rem;border-radius:9px}
@@ -109,9 +108,8 @@ h2 span::after {content:"";width:30px;height:1px;background:currentColor}
   nav {width:100%;order:3;justify-content:space-between;gap:.5rem;white-space:nowrap;font-size:clamp(.76rem,3.5vw,.92rem)}
   .hero {padding:2.75rem 0 1.6rem}
   .copy {width:100%}
-  h1 {font-size:min(17.2vw,6.8rem);margin:1.25rem 0}
-  .role {font-size:clamp(.63rem,2.85vw,.8rem)}
-  .actions {margin-top:1.5rem;font-size:clamp(.8rem,3.6vw,.94rem)}
+  .hero h1 {font-size:min(16vw,6.8rem);margin:1.25rem 0}
+  .actions {gap:.4rem 3vw;margin-top:1.5rem;font-size:clamp(.8rem,3.6vw,.94rem)}
   .primary {padding:0 .85rem}
   .actions a {gap:.4rem}
   .intro {max-width:none}
