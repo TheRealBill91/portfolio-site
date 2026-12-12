@@ -1,4 +1,5 @@
 ---
+import SiteIcons from "../components/SiteIcons.astro";
 import "../styles/global.css";
 import { profile } from "../data/profile";
 import Signal from "../components/Signal.astro";
@@ -10,7 +11,7 @@ const shareTitle = `${profile.name} — ${profile.headline.split(" — ")[0]}`;
 // Preview images must be absolute URLs; Astro.site comes from astro.config.mjs.
 const siteUrl = new URL("/", Astro.site).href;
 // Bump ?v= whenever og.png changes so apps that cached the old preview fetch the new one.
-const ogImage = new URL("/og.png?v=4", Astro.site).href;
+const ogImage = new URL("/og.png?v=5", Astro.site).href;
 const year = new Date().getFullYear();
 
 const [firstName, ...rest] = profile.name.split(" ");
@@ -45,8 +46,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     <meta name="twitter:image" content={ogImage} />
 
     <link rel="canonical" href={siteUrl} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <SiteIcons />
     <meta name="theme-color" content="#f8faff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)" />
     <script is:inline>
@@ -64,7 +64,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
     <a class="skip" href="#main">Skip to content</a>
     <div class="shell">
       <header class="bar">
-        <a class="brand" href="#top"><img src="/favicon.svg" width="34" height="34" alt=""/>billycummings.com</a>
+        <a class="brand" href="#top" aria-label="Bill Cummings — back to top">
+          <img src="/favicon.svg?v=5" width="40" height="40" alt="" />
+        </a>
         <nav aria-label="Main">
           {["About","Experience","Education","Skills"].map(label =>
             <a class="link" href={'#'+label.toLowerCase()}>{label}</a>)}

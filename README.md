@@ -5,7 +5,7 @@ Single-page personal site built with [Astro](https://astro.build) and Tailwind C
 - Content: `src/data/profile.ts`
 - Page: `src/pages/index.astro` (fonts: Geist, Geist Mono)
 - Styles & color tokens: `src/styles/global.css`
-- Link-preview image: `scripts/og/card.html` → `public/og.png` (run `npm run og` after changing your name or title, then bump `?v=` in `index.astro`)
+- Brand assets: `public/favicon.svg` supplies the header and both templates in `scripts/og/`. Run `npm run og` to refresh the social preview, PNG favicon and Apple touch icon. Bump the changed asset versions in `index.astro` and `SiteIcons.astro`.
 
 ```bash
 npm install

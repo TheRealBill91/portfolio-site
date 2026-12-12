@@ -71,6 +71,9 @@ const rows = Array.from({length:72},(_,i)=>trace(i/71));
 </script>
 <style>
   figure { position:absolute; width:69%; right:-11%; top:50%; transform:translateY(-50%); color:var(--muted) }
+  :global([data-theme="dark"]) figure {
+    background: radial-gradient(ellipse 46% 50% at 55% 50%, color-mix(in srgb, var(--wave) 19%, transparent), transparent);
+  }
   figure > svg {width:100%; mask-image:linear-gradient(90deg,transparent 10%,#000 29%,#000 86%,transparent)}
   button {position:absolute; bottom:1%; right:16%; width:44px;height:44px;border-radius:50%;cursor:pointer;border:1px solid var(--faint);background:var(--bg)}
   button:hover {color:var(--accent);border-color:currentColor}

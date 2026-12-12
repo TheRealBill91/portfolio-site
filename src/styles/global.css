@@ -76,7 +76,7 @@ html {overflow-x:clip}
 :focus-visible {outline:2px solid var(--accent);outline-offset:4px}
 .bar,.brand,nav,.actions,.actions a,.role,h2 {display:flex;align-items:center}
 .bar {height:96px;gap:3rem;border-bottom:1px solid var(--faint)}
-.brand {gap:12px;font-size:1.07rem;letter-spacing:-.045em;font-weight:630;margin-right:auto}
+.brand {width:44px;height:44px;margin-right:auto}
 nav {gap:clamp(1rem,3vw,2.6rem);font-size:.925rem;font-weight:500}
 nav a {line-height:44px}
 nav a[aria-current="location"] {
@@ -91,7 +91,7 @@ h1 {font-size:min(8.1vw,7.4rem);line-height:.93;letter-spacing:-.068em;font-weig
 h1 span,.actions span,a:hover {color:var(--accent)}
 .intro {max-width:25em;font-size:clamp(1rem,1.4vw,1.23rem);line-height:1.55;color:var(--muted);text-wrap:pretty;letter-spacing:-.013em}
 .actions {gap:2rem;margin-top:2.1rem;font-size:.94rem;font-weight:550}
-.actions a {gap:.65rem;min-height:50px;transition:color .2s,background .2s}
+.actions a {gap:.65rem;min-height:50px}
 .actions span {font-size:1.3rem}
 .primary {background:var(--accent);color:var(--bg);padding:0 1.25rem;border-radius:9px}
 .primary:hover {background:var(--fg);color:var(--bg)}
@@ -115,7 +115,7 @@ h2 span::after {content:"";width:30px;height:1px;background:currentColor}
   .primary {padding:0 .85rem}
   .actions a {gap:.4rem}
   .intro {max-width:none}
-  .brand {font-size:.95rem;font-weight:560}
+  .brand img {width:34px}
 }
 @media(prefers-reduced-motion:no-preference){html {scroll-behavior:smooth}}
 @media(prefers-reduced-motion:reduce){.reveal {animation:none}.link {transition:none}}

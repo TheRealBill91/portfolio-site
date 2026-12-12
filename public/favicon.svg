@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><path d="M3 16v6m6-12v16m6-22v28m6-20v12m6-16v20m6-14v8" stroke="#2864f4" stroke-linecap="round" stroke-width="3.8"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke="#2864f4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    @media (max-width: 23px) {
+      .echo { display: none }
+      .pulse { stroke-width: 3 }
+    }
+  </style>
+  <path d="M3 30V10h6a5 5 0 0 1 0 10H3m6 0h1a5 5 0 0 1 0 10H3"/>
+  <path class="pulse" d="M20 3v34"/>
+  <path class="echo" d="M9 5v.5M14.5 3.5v3M25.5 3.5v3M31 5v.5M9 34.5v.5M14.5 33.5v3M25.5 33.5v3M31 34.5v.5" stroke-width="3"/>
+  <path d="M37 13a6.5 6.5 0 0 0-12 3.5v7A6.5 6.5 0 0 0 37 27"/>
+</svg>
