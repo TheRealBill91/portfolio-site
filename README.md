@@ -3,6 +3,7 @@
 Single-page personal site built with [Astro](https://astro.build) and Tailwind CSS, deployed to Cloudflare.
 
 - Content: `src/data/profile.ts`
+- [Computer room design notes and layout sketches](docs/computer-room/README.md)
 - Page: `src/pages/index.astro` (fonts: Geist, Geist Mono)
 - Styles & color tokens: `src/styles/global.css`
 - Brand assets: `public/favicon.svg` supplies the header and both templates in `scripts/og/`. Run `npm run og` to refresh the social preview, PNG favicon and Apple touch icon. Bump the changed asset versions in `index.astro` and `SiteIcons.astro`.

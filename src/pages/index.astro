@@ -14,10 +14,6 @@ const siteUrl = new URL("/", Astro.site).href;
 const ogImage = new URL("/og.png?v=6", Astro.site).href;
 const year = new Date().getFullYear();
 
-const [firstName, ...rest] = profile.name.split(" ");
-const lastName = rest.join(" ");
-const [role] = profile.headline.split(" — ");
-
 const pad = (n: number) => String(n).padStart(2, "0");
 ---
 
@@ -76,8 +72,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
       <main id="main" class="@container">
         <div class="hero">
           <div class="copy reveal">
-            <p class="role">{role}</p>
-            <h1>{firstName}<br/>{lastName}<span>.</span></h1>
+            <h1>{profile.greeting}</h1>
             <p class="intro">{profile.intro}</p>
             <div class="actions">
               <a class="primary" href={profile.linkedin} target="_blank" rel="noopener noreferrer">
@@ -87,7 +82,11 @@ const pad = (n: number) => String(n).padStart(2, "0");
                 LinkedIn
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg>
               </a>
-              <a href="#experience">View experience <span aria-hidden="true">↓</span></a>
+              <div class="destinations">
+                {profile.destinations.map(({ label, href }) => (
+                  <a href={href}>{label} <span aria-hidden="true">↓</span></a>
+                ))}
+              </div>
             </div>
           </div>
           <Signal />
