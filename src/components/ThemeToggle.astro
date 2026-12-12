@@ -1,9 +1,10 @@
 <button
   type="button"
   id="theme-toggle"
-  aria-label="Toggle dark mode"
-  title="Toggle dark mode"
-  class="relative inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--fg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+  aria-label="Night mode"
+  aria-pressed="false"
+  title="Switch room lighting"
+  class="relative inline-flex overflow-hidden size-11 shrink-0 cursor-pointer items-center justify-center rounded-full"
 >
   <svg class="icon-moon size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
@@ -16,45 +17,47 @@
 
 <style>
   :global(html:not([data-theme])) button { display:none }
-  button::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border: 1px solid var(--faint);
-    border-radius: inherit;
-    transition: background-color .15s;
+  button {
+    border: 1px solid currentColor;
+    background: #fff3d9;
+    color: #793c0c;
   }
-  button:hover::before { background: var(--faint) }
-  svg { position: relative }
+  :global([data-theme="dark"]) button { background: #162749; color: #ffe1a4 }
+  button:focus-visible { outline: 3px solid white; box-shadow: 0 0 0 7px #123468 }
+  svg { position: absolute }
+  .icon-moon { transform: translate(16px, 28px) rotate(65deg) }
+  :global([data-theme="dark"]) .icon-moon { transform: none }
+  :global([data-theme="dark"]) .icon-sun { transform: translate(-16px, 28px) rotate(-65deg) }
+  @media (prefers-reduced-motion: no-preference) {
+    svg { transition: transform var(--lighting-time) ease-in-out }
+    button { transition: background-color var(--lighting-time) ease-in-out, color var(--lighting-time) steps(2, jump-none) }
+  }
 </style>
 
 <script>
-  // Bundled by Astro and loaded after the page renders. The theme itself is
-  // applied earlier by the inline script in <head>, so there's no flash.
   const root = document.documentElement;
-  const button = document.getElementById("theme-toggle");
+  const button = document.querySelector<HTMLButtonElement>("#theme-toggle")!;
+  const system = matchMedia("(prefers-color-scheme: dark)");
 
-  function syncLabel() {
-    if (!button) return;
-    const mode = root.dataset.theme === "dark" ? "light" : "dark";
-    button.title = `Switch to ${mode} mode`;
-    button.setAttribute("aria-label", button.title);
+  function applyTheme(dark: boolean) {
+    root.dataset.theme = dark ? "dark" : "light";
+    button.setAttribute("aria-pressed", String(dark));
+    button.title = dark ? "Switch to day" : "Switch to night";
   }
-  syncLabel();
 
-  button?.addEventListener("click", () => {
-    const next = root.dataset.theme === "dark" ? "light" : "dark";
-    root.dataset.theme = next;
-    syncLabel();
-    sessionStorage.setItem("theme", next);
-  });
+  function followSystem() {
+    applyTheme(root.hasAttribute("data-manual-theme") ? root.dataset.theme === "dark" : system.matches);
+  }
+  followSystem();
+  system.addEventListener("change", followSystem);
 
-  // Follow system changes (e.g. macOS/iOS "Automatic" switching at sunset)
-  // unless the visitor picked a theme during this visit.
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (event) => {
-    if (!sessionStorage.getItem("theme")) {
-      root.dataset.theme = event.matches ? "dark" : "light";
-      syncLabel();
+  button.addEventListener("click", () => {
+    root.dataset.manualTheme = "";
+    applyTheme(root.dataset.theme !== "dark");
+    try {
+      sessionStorage.setItem("theme", root.dataset.theme!);
+    } catch {
+      // Keep the override for this page when session storage is unavailable.
     }
   });
 </script>

@@ -23,16 +23,6 @@
   --accent:#83b5ff;
   color-scheme:dark;
 }
-/* Toggle icon: show the sun in dark mode (click for light), the moon in light mode. */
-.icon-sun {
-  display: none;
-}
-:root[data-theme="dark"] .icon-sun {
-  display: block;
-}
-:root[data-theme="dark"] .icon-moon {
-  display: none;
-}
 
 html {
   background: var(--bg);
