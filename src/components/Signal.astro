@@ -23,6 +23,10 @@ const rows = Array.from({length:72},(_,i)=>trace(i/71));
         <stop stop-color="var(--sky)"/><stop offset=".6" stop-color="var(--wave)"/>
         <stop offset="1" stop-color="var(--sky)"/>
       </linearGradient>
+      <radialGradient id="signal-light">
+        <stop stop-color="var(--sky)" stop-opacity=".38"/>
+        <stop offset="1" stop-color="var(--sky)" stop-opacity="0"/>
+      </radialGradient>
     </defs>
     <rect width="800" height="490" fill="url(#dots)"/>
     {[101,301,501,701].map(x=>[61,441].map(y=>
@@ -34,8 +38,13 @@ const rows = Array.from({length:72},(_,i)=>trace(i/71));
     <g stroke="url(#ink)" stroke-width="1.15">
       {rows.map((d,i)=><path d={d} opacity={.82-.38*(i/71)**4}/>)}
     </g>
+    <g class="probe" opacity="0">
+      <circle r="100" fill="url(#signal-light)"/>
+      <circle r="16" stroke="var(--accent)" stroke-opacity=".6"/>
+      <circle r="4" fill="var(--accent)" stroke="var(--bg)" stroke-width="2"/>
+    </g>
     {[12,38,58].map((row,i)=>
-      <circle r="4" stroke="var(--bg)" stroke-width="2" fill="var(--wave)">
+      <circle class="traveler" r="4" stroke="var(--bg)" stroke-width="2" fill="var(--wave)">
         <animateMotion path={rows[row]} dur={15+i*4+'s'} begin={-4-i*5+'s'} repeatCount="indefinite"/>
       </circle>)}
     {[[201,13],[401,0],[601,37]].map(([x,row])=>
@@ -55,17 +64,52 @@ const rows = Array.from({length:72},(_,i)=>trace(i/71));
   const figure = document.querySelector("figure")!;
   const art = figure.querySelector("svg")!;
   const control = figure.querySelector("button")!;
+  const probe = art.querySelector(".probe")!;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  let paused = motion.matches;
+  let paused = false;
   let visible = true;
+  let frame = 0;
+
+  function resetProbe() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    probe.setAttribute("opacity", "0");
+  }
+
+  function track(event: PointerEvent) {
+    if (!event.isPrimary || art.animationsPaused()) return;
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      const matrix = art.getScreenCTM();
+      if (!matrix) return;
+      const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+      probe.setAttribute("transform", `translate(${point.x} ${point.y})`);
+      probe.setAttribute("opacity", "1");
+    });
+  }
+
+  art.addEventListener("pointerdown", track, { passive: true });
+  art.addEventListener("pointermove", track, { passive: true });
+  art.addEventListener("pointerleave", resetProbe);
+  art.addEventListener("pointercancel", resetProbe);
+  art.addEventListener("pointerup", event => {
+    if (event.pointerType !== "mouse") resetProbe();
+  });
+
   function update() {
-    if (paused || !visible) art.pauseAnimations();
-    else art.unpauseAnimations();
+    if (paused || motion.matches || !visible || document.hidden) {
+      art.pauseAnimations();
+      resetProbe();
+    } else {
+      art.unpauseAnimations();
+    }
+    control.hidden = motion.matches;
     control.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
   }
-  control.hidden = false;
   control.onclick = () => { paused = !paused; update(); };
-  motion.onchange = () => { paused = motion.matches; update(); };
+  motion.onchange = update;
+  document.addEventListener("visibilitychange", update);
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }).observe(art);
   update();
 </script>
@@ -75,6 +119,13 @@ const rows = Array.from({length:72},(_,i)=>trace(i/71));
     background: radial-gradient(ellipse 46% 50% at 55% 50%, color-mix(in srgb, var(--wave) 19%, transparent), transparent);
   }
   figure > svg {width:100%; mask-image:linear-gradient(90deg,transparent 10%,#000 29%,#000 86%,transparent)}
+  figure > svg > * {pointer-events:none}
+  @media(prefers-reduced-motion:no-preference){
+    .probe {transition:opacity 180ms ease-out}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .traveler,.probe {display:none}
+  }
   button {position:absolute; bottom:1%; right:16%; width:44px;height:44px;border-radius:50%;cursor:pointer;border:1px solid var(--faint);background:var(--bg)}
   button:hover {color:var(--accent);border-color:currentColor}
   button svg {margin:auto}

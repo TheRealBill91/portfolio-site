@@ -241,6 +241,24 @@ const pad = (n: number) => String(n).padStart(2, "0");
       window.addEventListener("resize", updateSection);
       window.addEventListener("pageshow", updateSection);
       updateSection();
+
+      // Only animate on entry. Sections are readable even if the observer never runs.
+      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+      const reveals = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const section = entry.target;
+          reveals.unobserve(section);
+          if (reducedMotion.matches) continue;
+          const fade = section.animate([{ opacity: 0.6 }, { opacity: 1 }], {
+            duration: 420, easing: "ease-out",
+          });
+          const stop = () => fade.cancel();
+          reducedMotion.addEventListener("change", stop, { once: true });
+          fade.onfinish = () => reducedMotion.removeEventListener("change", stop);
+        }
+      });
+      document.querySelectorAll("main section").forEach(section => reveals.observe(section));
     </script>
   </body>
 </html>
