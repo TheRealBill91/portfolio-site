@@ -4,6 +4,7 @@
 
 export interface Role {
   title: string;
+  subtitle?: string;
   company: string;
   start: string;
   end: string;
@@ -18,9 +19,12 @@ export interface Education {
   note?: string;
 }
 
+const currentTitle = "Network Operations Analyst";
+const currentSubtitle = "Reporting, Analysis & Automation";
+
 export const profile = {
   name: "Bill Cummings",
-  headline: "Network Operations Analyst — Reporting & Analysis",
+  headline: `${currentTitle} — ${currentSubtitle}`,
   linkedin: "https://www.linkedin.com/in/bill-cummings-jr-b915b2203",
 
   intro:
@@ -33,7 +37,8 @@ export const profile = {
 
   experience: [
     {
-      title: "Network Operations Analyst, Reporting & Analysis",
+      title: currentTitle,
+      subtitle: currentSubtitle,
       company: "i3 Broadband",
       start: "2025",
       end: "Present",
@@ -42,6 +47,7 @@ export const profile = {
         "Produce recurring network operations and incident reporting for leadership and cross-team follow-up.",
         "Analyze alarm, ticket, and outage data to surface trends and recurring drivers affecting reliability.",
         "Maintain KPI reporting in Power BI, including data validation and consistency checks.",
+        "Build Power Automate workflows that send internal NOC notifications in a consistent format.",
         "Write knowledge articles, process documentation, and training material for NOC processes.",
         "Supported network change management by creating change records and coordinating planned-maintenance communications.",
       ],

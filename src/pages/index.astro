@@ -11,7 +11,7 @@ const shareTitle = `${profile.name} — ${profile.headline.split(" — ")[0]}`;
 // Preview images must be absolute URLs; Astro.site comes from astro.config.mjs.
 const siteUrl = new URL("/", Astro.site).href;
 // Bump ?v= whenever og.png changes so apps that cached the old preview fetch the new one.
-const ogImage = new URL("/og.png?v=5", Astro.site).href;
+const ogImage = new URL("/og.png?v=6", Astro.site).href;
 const year = new Date().getFullYear();
 
 const [firstName, ...rest] = profile.name.split(" ");
@@ -73,7 +73,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
         </nav>
         <ThemeToggle />
       </header>
-      <main id="main">
+      <main id="main" class="@container">
         <div class="hero">
           <div class="copy reveal">
             <p class="role">{role}</p>
@@ -108,27 +108,27 @@ const pad = (n: number) => String(n).padStart(2, "0");
         </section>
 
         <!-- Experience -->
-        <section class="grid gap-6 border-t border-[var(--faint)] pt-10 pb-20 lg:grid-cols-12 lg:gap-8 lg:pb-28" aria-labelledby="experience">
-          <h2 id="experience" class="lg:col-span-4">
+        <section class="grid gap-6 border-t border-[var(--faint)] pt-10 pb-20 @min-[52rem]:grid-cols-12 @min-[52rem]:gap-8 @min-[52rem]:pb-28" aria-labelledby="experience">
+          <h2 id="experience" class="@min-[52rem]:col-span-4">
             <span class="text-[var(--fg)]">02</span> Experience
           </h2>
-          <ol class="lg:col-span-8">
+          <ol class="timeline @container @min-[52rem]:col-span-8" role="list">
             {
               profile.experience.map((item) => (
-                <li class="grid gap-3 border-b border-[var(--faint)] py-8 first:pt-0 last:border-b-0 sm:grid-cols-[8rem_1fr] sm:gap-6">
-                  <p class="font-mono text-meta tracking-wide text-[var(--muted)] tabular-nums sm:pt-2.5">
+                <li
+                  aria-current={item.current ? "true" : undefined}
+                  class="relative grid gap-3 pb-10 pl-6 last:pb-0 @min-[34rem]:grid-cols-[8rem_1fr] @min-[34rem]:gap-6 @min-[34rem]:pb-14 @min-[34rem]:pl-8"
+                >
+                  <span class="timeline-node" aria-hidden="true"></span>
+                  <p class="font-mono text-meta leading-5 tracking-wide text-[var(--muted)] tabular-nums @min-[34rem]:pt-1.5">
                     {item.start === item.end ? item.start : `${item.start} – ${item.end}`}
                   </p>
                   <div>
                     <h3 class="font-medium tracking-tight text-2xl leading-tight">{item.title}</h3>
-                    <p class="mt-1.5 flex items-center gap-2 font-mono text-meta tracking-[0.12em] text-[var(--muted)] uppercase">
+                    {item.subtitle && <p class="mt-1 text-[var(--muted)]">{item.subtitle}</p>}
+                    <p class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 font-mono text-meta tracking-[0.12em] text-[var(--muted)] uppercase">
                       {item.company}
-                      {item.current && (
-                        <span class="inline-flex items-center gap-1.5 text-[var(--accent)]">
-                          <span class="size-1.5 rounded-full bg-[var(--accent)]" />
-                          Now
-                        </span>
-                      )}
+                      {item.current && <span class="font-medium text-[var(--accent)]">Current</span>}
                     </p>
                     {item.highlights.length > 0 && (
                       <ul class="mt-5 space-y-2.5 leading-relaxed text-pretty text-[var(--muted)]">
