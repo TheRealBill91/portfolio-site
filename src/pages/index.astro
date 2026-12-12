@@ -13,7 +13,7 @@ const siteUrl = new URL("/", Astro.site).href;
 const ogImage = new URL("/og.png?v=6", Astro.site).href;
 const year = new Date().getFullYear();
 
-const pad = (n: number) => String(n).padStart(2, "0");
+const [about, work] = profile.destinations;
 ---
 
 <!doctype html>
@@ -67,119 +67,62 @@ const pad = (n: number) => String(n).padStart(2, "0");
     <a class="skip" href="#welcome">Skip to content</a>
     <main id="main">
       <Room />
-      <div class="shell @container">
-        <!-- About -->
-        <section class="grid gap-6 border-t border-[var(--faint)] pt-10 pb-20 lg:grid-cols-12 lg:gap-8 lg:pb-28" aria-labelledby="about">
-          <h2 id="about" class="lg:col-span-4">
-            <span class="text-[var(--fg)]">01</span> About
-          </h2>
-          <div class="space-y-6 lg:col-span-8">
-            <p class="text-[clamp(1.2rem,2vw,1.6rem)] tracking-tight leading-[1.45] text-pretty">
-              {profile.about[0]}
-            </p>
-            {profile.about.slice(1).map((paragraph) => (
-              <p class="max-w-2xl text-lg leading-relaxed text-pretty text-[var(--muted)]">{paragraph}</p>
-            ))}
+      <div class="shell">
+        <section aria-labelledby="about">
+          <h2 id="about" tabindex="-1">{about.label}</h2>
+          <div class="bio">
+            {profile.about.map(paragraph => <p>{paragraph}</p>)}
+            <a href="#top">↑ Back to the room</a>
           </div>
         </section>
 
-        <!-- Experience -->
-        <section class="grid gap-6 border-t border-[var(--faint)] pt-10 pb-20 @min-[52rem]:grid-cols-12 @min-[52rem]:gap-8 @min-[52rem]:pb-28" aria-labelledby="experience">
-          <h2 id="experience" class="@min-[52rem]:col-span-4">
-            <span class="text-[var(--fg)]">02</span> Experience
-          </h2>
-          <ol class="timeline @container @min-[52rem]:col-span-8" role="list">
-            {
-              profile.experience.map((item) => (
-                <li
-                  aria-current={item.current ? "true" : undefined}
-                  class="relative grid gap-3 pb-10 pl-6 last:pb-0 @min-[34rem]:grid-cols-[8rem_1fr] @min-[34rem]:gap-6 @min-[34rem]:pb-14 @min-[34rem]:pl-8"
-                >
-                  <span class="timeline-node" aria-hidden="true"></span>
-                  <p class="font-mono text-meta leading-5 tracking-wide text-[var(--muted)] tabular-nums @min-[34rem]:pt-1.5">
-                    {item.start === item.end ? item.start : `${item.start} – ${item.end}`}
-                  </p>
-                  <div>
-                    <h3 class="font-medium tracking-tight text-2xl leading-tight">{item.title}</h3>
-                    {item.subtitle && <p class="mt-1 text-[var(--muted)]">{item.subtitle}</p>}
-                    <p class="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 font-mono text-meta tracking-[0.12em] text-[var(--muted)] uppercase">
-                      {item.company}
-                      {item.current && <span class="font-medium text-[var(--accent)]">Current</span>}
-                    </p>
-                    {item.highlights.length > 0 && (
-                      <ul class="mt-5 space-y-2.5 leading-relaxed text-pretty text-[var(--muted)]">
-                        {item.highlights.map((highlight) => (
-                          <li class="grid grid-cols-[1.25rem_1fr]">
-                            <span aria-hidden="true" class="text-[var(--accent)]">–</span>
-                            {highlight}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+        <section aria-labelledby="experience">
+          <h2 id="experience" tabindex="-1">{work.label}</h2>
+          <div>
+            <h3>Experience</h3>
+            <ol role="list">
+              {profile.experience.map(role => (
+                <li aria-current={role.current ? "true" : undefined}>
+                  <div class="byline">
+                    <strong>{role.company}</strong>
+                    <span>{role.start === role.end ? role.start : `${role.start} – ${role.end}`}</span>
                   </div>
+                  <h4>{role.title}</h4>
+                  {role.subtitle && <p class="subtitle">{role.subtitle}</p>}
+                  {role.highlights.length > 0 && (
+                    <ul class="highlights">
+                      {role.highlights.map(highlight => <li>{highlight}</li>)}
+                    </ul>
+                  )}
                 </li>
-              ))
-            }
-          </ol>
-        </section>
+              ))}
+            </ol>
 
-        <!-- Education -->
-        <section class="grid gap-6 border-t border-[var(--faint)] pt-10 pb-20 lg:grid-cols-12 lg:gap-8 lg:pb-28" aria-labelledby="education">
-          <h2 id="education" class="lg:col-span-4">
-            <span class="text-[var(--fg)]">03</span> Education
-          </h2>
-          <ul class="lg:col-span-8">
-            {
-              profile.education.map((item) => (
-                <li class="grid gap-3 sm:grid-cols-[8rem_1fr] sm:gap-6">
-                  <p class="font-mono text-meta tracking-wide text-[var(--muted)] tabular-nums sm:pt-2.5">{item.year}</p>
-                  <div>
-                    <h3 class="font-medium tracking-tight text-2xl leading-tight">{item.degree}</h3>
-                    <p class="mt-1.5 font-mono text-meta tracking-[0.12em] text-[var(--muted)] uppercase">
-                      {item.school}
-                      {item.note && <span class="text-[var(--accent)]"> · {item.note}</span>}
-                    </p>
-                  </div>
-                </li>
-              ))
-            }
-          </ul>
-        </section>
+            <h3 id="education" tabindex="-1">Education</h3>
+            {profile.education.map(item => (
+              <div>
+                <div class="byline">
+                  <strong>{item.school}</strong>
+                  <span>{item.year}</span>
+                </div>
+                <h4>{item.degree}</h4>
+                {item.note && <p class="subtitle">{item.note}</p>}
+              </div>
+            ))}
 
-        <!-- Skills -->
-        <section class="grid gap-6 border-t border-[var(--faint)] pt-10 pb-20 lg:grid-cols-12 lg:gap-8 lg:pb-28" aria-labelledby="skills">
-          <h2 id="skills" class="lg:col-span-4">
-            <span class="text-[var(--fg)]">04</span> Skills
-          </h2>
-          <ol class="grid sm:grid-cols-2 sm:gap-x-10 lg:col-span-8">
-            {
-              profile.skills.map((skill, i) => (
-                <li class="flex items-baseline gap-4 border-b border-[var(--faint)] py-3.5">
-                  <span class="font-mono text-label text-[var(--muted)] tabular-nums">{pad(i + 1)}</span>
-                  <span class="text-[1.05rem]">{skill}</span>
-                </li>
-              ))
-            }
-          </ol>
+            <h3 id="skills" tabindex="-1">Skills</h3>
+            <ul role="list">
+              {profile.skills.map(skill => <li>{skill}</li>)}
+            </ul>
+            <a href="#top">↑ Back to the room</a>
+          </div>
         </section>
       </div>
     </main>
 
-    <!-- Footer -->
-    <footer class="shell border-t border-[var(--fg)] pt-14 pb-10">
-      <a
-        href={profile.linkedin}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="group inline-flex items-baseline gap-4 font-semibold tracking-tight text-[clamp(2.5rem,7vw,5rem)] leading-none"
-      >
-        <span class="link pb-1">Let's connect</span>
-        <span aria-hidden="true" class="text-[0.6em] text-[var(--accent)] transition group-hover:translate-x-2">↗</span>
-      </a>
-      <div class="mt-16 flex flex-wrap justify-between gap-4 font-mono text-label tracking-[0.14em] text-[var(--muted)] uppercase">
-        <span>© {year} {profile.name}</span>
-        <a href="#top" class="link">Back to top ↑</a>
-      </div>
+    <footer class="shell">
+      <span>© {year} {profile.name}</span>
+      <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">Connect on LinkedIn ↗</a>
     </footer>
     <script>
       const links = Array.from(document.querySelectorAll<HTMLAnchorElement>(".room nav a"));
@@ -240,3 +183,98 @@ const pad = (n: number) => String(n).padStart(2, "0");
     </script>
   </body>
 </html>
+
+<style>
+  .shell {
+    width: min(88%, 63rem);
+    margin-inline: auto;
+    overflow-wrap: anywhere;
+    color: var(--muted);
+    line-height: 1.65;
+    container-type: inline-size;
+  }
+
+  section {
+    display: grid;
+    gap: 1.5rem;
+    max-width: 41rem;
+    margin-inline: auto;
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+  }
+  @container (min-width: 55rem) {
+    section {
+      max-width: none;
+      grid-template-columns: 1fr 2fr;
+      gap: 3rem;
+    }
+  }
+  section + section, footer, ol > li + li {
+    border-top: 1px solid var(--faint);
+  }
+  h2, h3 { scroll-margin-top: 2rem }
+  h2 {
+    align-self: start;
+    font: 700 clamp(2.5rem, 5vw, 3.75rem)/1 "Caveat Variable", cursive;
+    color: var(--fg);
+  }
+  .bio { font-size: 1.125rem }
+  .bio p:first-child {
+    font-size: 1.25rem;
+    line-height: 1.5;
+    color: var(--fg);
+  }
+  h3 {
+    margin-bottom: 1.25rem;
+    color: var(--accent);
+    font: 550 .875rem/1.5 var(--font-mono);
+    letter-spacing: .09em;
+    text-transform: uppercase;
+  }
+  h3[id] { margin-top: 3rem }
+  ol > li + li { margin-top: 1.75rem; padding-top: 1.75rem }
+  .byline, footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .25rem 1rem;
+  }
+  strong { font-weight: 550 }
+  .byline span { font: .875rem/1.5 var(--font-mono) }
+  h4 {
+    margin-top: .25rem;
+    color: var(--fg);
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -.025em;
+    text-wrap: balance;
+  }
+  p { margin-top: .875rem; text-wrap: pretty }
+  .subtitle { margin-top: .25rem }
+  .highlights {
+    margin-top: 1rem;
+    padding-inline-start: 1.25rem;
+    list-style: disc;
+  }
+  .highlights li + li { margin-top: .5rem }
+  .highlights li::marker { color: var(--accent) }
+  #skills + ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: .5rem 1rem;
+  }
+  .shell a {
+    display: inline-block;
+    min-height: 44px;
+    padding-block: .625rem;
+    color: var(--accent);
+    font-size: 1rem;
+    font-weight: 550;
+    text-decoration: underline;
+    text-underline-offset: .25em;
+  }
+  .shell a:hover { text-decoration-thickness: 2px }
+  section a { margin-top: 1.25rem }
+  footer { padding-block: 1.5rem }
+</style>

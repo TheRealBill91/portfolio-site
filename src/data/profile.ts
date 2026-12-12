@@ -35,8 +35,8 @@ export const profile = {
   ],
 
   about: [
-    "At i3 Broadband, I look for patterns across incidents. When the same alarm keeps coming back, I want to know what the tickets say, who was affected, and whether the fix held.",
-    "I have a B.S. in Information Systems & Technology from the University of Missouri–St. Louis, and I've kept building on it through self-study in networking, databases, data analysis, and web development.",
+    "I’m a network operations analyst at i3 Broadband. I like figuring out how things work, especially computers and AI.",
+    "I studied Information Systems & Technology at the University of Missouri–St. Louis. Since then, I’ve kept learning on my own, mostly about networking, databases, data analysis, and web development.",
   ],
 
   experience: [
