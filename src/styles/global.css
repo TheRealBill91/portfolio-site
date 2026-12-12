@@ -35,6 +35,11 @@ html {
   background: color-mix(in oklab, var(--accent) 28%, transparent);
 }
 
+/* Allow rapid taps on toggles without double-tap zoom. Keep pinch zoom. */
+button[aria-pressed], [role="switch"] {
+  touch-action: manipulation;
+}
+
 /* Underline that draws in on hover. */
 .link {
   background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
