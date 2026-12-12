@@ -1,13 +1,8 @@
 @import "tailwindcss";
-@import "@fontsource/instrument-serif/400.css";
-@import "@fontsource/instrument-serif/400-italic.css";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 
-/* Three voices: an editorial serif for display, a clean grotesk for reading,
-   and a mono for labels and data, a nod to dashboards and reports. */
 @theme {
-  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", monospace;
 
@@ -17,43 +12,17 @@
   --text-meta: 0.8125rem;
 }
 
-/* Color tokens: warm paper and ink, with a "signal green" accent
-   (the color of a healthy status light). */
+
 :root {
-  --bg: #f3f0e8;
-  --fg: #171714;
-  --muted: #6b6a63;
-  --faint: #dad6ca;
-  --accent: #1d7a4f;
-  --warn: #c07a16;
-  --grain-opacity: 0.35;
-  color-scheme: light;
+  --bg:#f8faff; --fg:#101c35; --muted:#485a74; --faint:#d3deee;
+  --accent:#1854db; --wave:#1455f5; --sky:#55b4ff;
+  color-scheme:light;
 }
-
 :root[data-theme="dark"] {
-  --bg: #0e0f0d;
-  --fg: #ecebe4;
-  --muted: #908f87;
-  --faint: #262722;
-  --accent: #5fcf94;
-  --warn: #e0a84a;
-  --grain-opacity: 0.18;
-  color-scheme: dark;
+  --bg:#0b1220; --fg:#eef4ff; --muted:#afc0dc; --faint:#283852;
+  --accent:#83b5ff; --wave:#508aff; --sky:#71dcff;
+  color-scheme:dark;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0e0f0d;
-    --fg: #ecebe4;
-    --muted: #908f87;
-    --faint: #262722;
-    --accent: #5fcf94;
-    --warn: #e0a84a;
-    --grain-opacity: 0.18;
-    color-scheme: dark;
-  }
-}
-
 /* Toggle icon: show the sun in dark mode (click for light), the moon in light mode. */
 .icon-sun {
   display: none;
@@ -70,29 +39,6 @@ html {
   color: var(--fg);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-}
-
-/* Paper grain: a tiny SVG noise texture over everything. It's subtle, but it's
-   what keeps the flat background from feeling like a default template. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  pointer-events: none;
-  opacity: var(--grain-opacity);
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-:root[data-theme="dark"] body::before {
-  mix-blend-mode: screen;
-  filter: invert(1);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) body::before {
-    mix-blend-mode: screen;
-    filter: invert(1);
-  }
 }
 
 ::selection {
@@ -122,26 +68,52 @@ body::before {
   }
 }
 
-/* Status strip: each bar rises in, one after another, like a monitor filling in. */
-.status-bar {
-  transform-origin: bottom;
-  animation: bar 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(400ms + var(--b, 0) * 12ms);
+body {overflow-x:clip}
+html {overflow-x:clip}
+.shell {width:min(84%,1190px);margin:auto}
+.skip {position:fixed;top:-5rem;background:var(--bg);padding:1rem;z-index:3}
+.skip:focus {top:0}
+:focus-visible {outline:2px solid var(--accent);outline-offset:4px}
+.bar,.brand,nav,.actions,.actions a,.role,h2 {display:flex;align-items:center}
+.bar {height:96px;gap:3rem;border-bottom:1px solid var(--faint)}
+.brand {gap:12px;font-size:1.07rem;letter-spacing:-.045em;font-weight:630;margin-right:auto}
+nav {gap:clamp(1rem,3vw,2.6rem);font-size:.925rem;font-weight:500}
+nav a {line-height:44px}
+#theme-toggle {height:44px;width:44px;border:1px solid var(--faint);color:var(--fg)}
+.hero {position:relative;padding:clamp(4rem,6.8vw,6.4rem) 0}
+.copy {position:relative;z-index:1;width:48%}
+.role,h2 span {color:var(--accent);font:500 .8rem var(--font-mono);text-transform:uppercase;letter-spacing:.1em}
+.role {gap:14px}
+.role::before {content:"";width:32px;height:2px;background:currentColor}
+h1 {font-size:min(8.1vw,7.4rem);line-height:.93;letter-spacing:-.068em;font-weight:625;margin:1.65rem 0 1.8rem -.052em}
+h1 span,.actions span,a:hover {color:var(--accent)}
+.intro {max-width:25em;font-size:clamp(1rem,1.4vw,1.23rem);line-height:1.55;color:var(--muted);text-wrap:pretty;letter-spacing:-.013em}
+.actions {gap:2rem;margin-top:2.1rem;font-size:.94rem;font-weight:550}
+.actions a {gap:.65rem;min-height:50px;transition:color .2s,background .2s}
+.actions span {font-size:1.3rem}
+.primary {background:var(--accent);color:var(--bg);padding:0 1.25rem;border-radius:9px}
+.primary:hover {background:var(--fg);color:var(--bg)}
+h2 {gap:1.15rem;align-self:start;font-size:1.9rem;font-weight:580;letter-spacing:-.05em;line-height:1.2;scroll-margin:30px}
+h2 span {display:flex;align-items:center;gap:1rem}
+h2 span::after {content:"";width:30px;height:1px;background:currentColor}
+@media(max-width:1000px){
+  .shell {width:90%}
+  .bar {gap:1.4rem}
+  .actions {gap:1.25rem}
 }
-
-@keyframes bar {
-  from {
-    transform: scaleY(0);
-    opacity: 0;
-  }
+@media(max-width:800px){
+  .shell {max-width:560px;width:88%}
+  .bar {height:auto;flex-wrap:wrap;gap:8px;padding:16px 0 4px}
+  nav {width:100%;order:3;justify-content:space-between;gap:0;font-size:clamp(.76rem,3.5vw,.92rem)}
+  .hero {padding:2.75rem 0 1.6rem}
+  .copy {width:100%}
+  h1 {font-size:min(17.2vw,6.8rem);margin:1.25rem 0}
+  .role {font-size:clamp(.63rem,2.85vw,.8rem)}
+  .actions {margin-top:1.5rem;font-size:clamp(.8rem,3.6vw,.94rem)}
+  .primary {padding:0 .85rem}
+  .actions a {gap:.4rem}
+  .intro {max-width:none}
+  .brand {font-size:1rem}
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal,
-  .status-bar {
-    animation: none;
-  }
-  .link {
-    transition: none;
-  }
-}
+@media(prefers-reduced-motion:no-preference){html {scroll-behavior:smooth}}
+@media(prefers-reduced-motion:reduce){.reveal {animation:none}.link {transition:none}}

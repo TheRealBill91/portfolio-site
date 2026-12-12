@@ -24,10 +24,10 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/bill-cummings-jr-b915b2203",
 
   intro:
-    "I turn network operations data into reporting that helps teams see what's happening, why it keeps happening, and what to fix next.",
+    "I turn alarms, tickets, and outage data into reports that help network teams spot recurring problems and decide what to fix next.",
 
   about: [
-    "I'm a Network Operations Analyst at i3 Broadband, where I focus on operations reporting, incident trend analysis, and process documentation. Most days I'm working with ticket, alarm, outage, and KPI data to find recurring issues and give leadership a clear view of network performance.",
+    "At i3 Broadband, I look for patterns across incidents. When the same alarm keeps coming back, I want to know what the tickets say, who was affected, and whether the fix held.",
     "I have a B.S. in Information Systems & Technology from the University of Missouri–St. Louis, and I've kept building on it through self-study in networking, databases, data analysis, and web development.",
   ],
 
