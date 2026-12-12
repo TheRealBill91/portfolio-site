@@ -7,7 +7,7 @@ Open with a personal greeting. Give visitors two equally visible ways to keep re
 > **Hey, I’m Bill.**
 > I’m into computers, AI, and figuring out how things work.
 
-The greeting, introduction, destination labels and links live in [profile.ts](../../src/data/profile.ts). The current page uses text links until the illustrated navigation (#7) is in place. See the [artwork guide](artwork.md) for the exported day and night views, layer sources and measured positions.
+The greeting, introduction, destination labels and links live in [profile.ts](../../src/data/profile.ts). The [room component](../../src/components/Room.astro) positions the links and their labels over the journal and monitor (#7). See the [artwork guide](artwork.md) for the exported day and night views, layer sources and measured positions.
 
 ## Reference
 
