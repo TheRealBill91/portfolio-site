@@ -1,0 +1,79 @@
+# Computer room artwork
+
+[Issue #6](https://github.com/TheRealBill91/portfolio-site/issues/6) · Phase 2 of the computer room redesign
+
+The desktop composition shows the full oak desk, leafy window, two monitors, open journal, lamp, sleeping cat and the retro computer on the shelf. The portrait composition brings the journal and one monitor into reach together, with the lamp and leafy window on the left. Both leave the wall free for HTML copy and controls. Each day/night pair uses one room drawing.
+
+## Object positions
+
+Coordinates are measured from the top left of the rendered artwork. Scale them against the actual image box. Use the portrait coordinates whenever the portrait source is selected. The phone bounds for the monitor and journal are each larger than 44 × 44 CSS pixels at the design size, with 27 px of vertical clearance between them.
+
+| Object | Desktop at 1512 × 982 | Phone at 402 × 874 |
+| --- | --- | --- |
+| Open journal · `#about` | x 320–593, y 690–789 | x 43–190, y 616–679 |
+| Work monitor · `#experience` | x 838–1137, y 476–652 | x 161–377, y 475–589 |
+| Lamp shade | center (443, 534) | center (114, 520) |
+| Sleeping cat | center (138, 790) | center (54, 737) |
+| Hanging leaf tip | pivot near (302, 320) | pivot near (48, 190) |
+| Retro computer | center (1447, 230) | Outside the frame |
+
+## Source and export
+
+The editable inputs are [desktop.png](source/desktop.png), [phone.png](source/phone.png), and the mask and lighting definitions in [export.py](../../scripts/computer-room/export.py). The [ImageGen prompts](source/prompts.md) record how the base plates were created.
+
+From the repository root, run the following with Python 3, Pillow with WebP support, and NumPy.
+
+```sh
+python3 scripts/computer-room/export.py
+python3 scripts/computer-room/export.py --layers /tmp/computer-room-layers
+```
+
+The first command writes the compressed views to `public/computer-room/` and reports their dimensions and file sizes. The second additionally writes full-canvas PNG layers at 1512 × 982 and 804 × 1748. All PNGs start at (0, 0). Stack them in the order below, using normal alpha compositing.
+
+| Bottom to top | Files | Purpose |
+| --- | --- | --- |
+| Room | `room.png` | Bare plate with the small areas behind the cat and leaf tip filled |
+| Moving details | `cat.png`, `leaves.png` | Resting sprites isolated from the room for future motion |
+| Day lighting | `day-ambient.png`, `day-window.png` | Cool ambient fill and window spill |
+| Night lighting | `night-ambient.png`, `night-window.png`, `night-screens.png`, `night-lamp.png` | Navy ambient shade, blue window and screen light, and a warm journal pool |
+
+Stack one lighting state at a time. The night lamp can be hidden independently. The cat and leaf tip include a small margin of neighboring pixels for subtle motion around their resting poses.
+
+## Compressed assets
+
+Sizes are in KiB, rounded to one decimal.
+
+| Layout | Export size | Day | Night |
+| --- | ---: | ---: | ---: |
+| Desktop | 756 × 491 | 106.0 | 38.2 |
+| Desktop | 1512 × 982 | 345.3 | 113.3 |
+| Phone | 402 × 874 | 68.6 | 22.7 |
+| Phone | 804 × 1748 | 231.5 | 68.3 |
+
+Use a single `picture` for the active theme. This daylight example switches composition at 767 CSS pixels and lets the browser choose the resolution for each composition. Set the night sources together for a nighttime render. Keep the art and object links in the same box and preserve the selected composition’s aspect ratio.
+
+```html
+<picture>
+  <source
+    media="(max-width: 767px)"
+    srcset="/computer-room/phone-day-402.webp 402w, /computer-room/phone-day-804.webp 804w"
+    sizes="100vw"
+    width="402"
+    height="874"
+  >
+  <img
+    src="/computer-room/desktop-day-1512.webp"
+    srcset="/computer-room/desktop-day-756.webp 756w, /computer-room/desktop-day-1512.webp 1512w"
+    sizes="100vw"
+    width="1512"
+    height="982"
+    alt=""
+  >
+</picture>
+```
+
+The illustrated homepage and its object links are tracked in [issue #7](https://github.com/TheRealBill91/portfolio-site/issues/7).
+
+## Artwork review
+
+Reviewed all four browser captures at 1512 × 982 and 402 × 874 CSS pixels in headless Chrome. The journal edges, monitor frames and desk lines stay aligned through both lighting states. The phone requested only its 402 px portrait at 1× and its 804 px portrait at 3×. The desktop used the 1512 px asset at 1× and 2×. The largest files retain the source detail, with the browser scaling them for higher-density displays. These checks used a standalone picture preview at the device viewport sizes.
