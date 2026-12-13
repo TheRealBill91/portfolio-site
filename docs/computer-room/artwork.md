@@ -75,3 +75,12 @@ Room sounds start muted on each page load. Enable the speaker in the header to
 hear the lamp latch and the retro computer’s power switch. Both clicks are short
 Web Audio effects triggered only by activation. The cat and ambient motion stay
 silent. Check that pointer hover leaves the artwork clear and Tab shows focus.
+
+The journal wrapper uses the full artwork coordinates for its CSS clip path.
+Trace the rear lamp arm, hinge and speaker when changing the illustration.
+The clip widens below the paper so the whole journal remains interactive.
+Where there is too little space between props, the label moves onto the book.
+
+A green leaf and an amber leaf take turns drifting from the hanging vine about
+ten seconds apart. They follow the same pause and reduced-motion settings as
+the vine and cat. Check the live page to see them move.

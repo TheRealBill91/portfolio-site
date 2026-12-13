@@ -52,16 +52,27 @@ import ThemeToggle from "./ThemeToggle.astro";
         {time === "night" && <div class="unlit"></div>}
       </div>
     ))}
+    <div class="breeze" aria-hidden="true">
+      {[1, 2].map(() => (
+        <svg viewBox="0 0 16 18" fill="currentColor">
+          <path d="M2 0h2v2h2v2h6v2h2v3h1v8h-5v-1H7v-1H5v-2H3V9H2V5h2V3H2z" fill="#324222"/>
+          <path d="M4 5h7v2h2v3h1v6h-3v-1H8v-1H6v-2H4z"/>
+          <path d="M4 5h2v2h2v2h2v2h2v3h-2v-2H8v-2H6V8H4z" fill="#ffdc79"/>
+        </svg>
+      ))}
+    </div>
     <RoomDetails />
     {profile.destinations.map(({ href, label }) => (
-      <a href={href}>
-        <span>
-          {label}
-          <svg aria-hidden="true" viewBox="0 0 40 44" fill="currentColor">
-            <path d="M6 0Q4 24 27 35L18 37L37 42L30 24L29 32Q11 22 10 0Z"/>
-          </svg>
-        </span>
-      </a>
+      <div class:list={{ journal: href === "#about" }}>
+        <a href={href}>
+          <span>
+            {label}
+            <svg aria-hidden="true" viewBox="0 0 40 44" fill="currentColor">
+              <path d="M6 0Q4 24 27 35L18 37L37 42L30 24L29 32Q11 22 10 0Z"/>
+            </svg>
+          </span>
+        </a>
+      </div>
     ))}
   </nav>
 </div>
@@ -150,6 +161,11 @@ import ThemeToggle from "./ThemeToggle.astro";
     font-size: clamp(.9rem, 1.25cqw, 1.25rem);
     font-weight: 600;
   }
+  header nav a {
+    font: 700 clamp(1.3125rem, 1.8cqw, 2rem)/1 "Caveat Variable", cursive;
+    transform: rotate(-2deg);
+  }
+  header nav a + a { transform: rotate(1deg) }
   header a { min-height: 44px; gap: .25em }
   .controls { display: flex; gap: clamp(6px, .8cqw, 12px) }
   .controls button {
@@ -277,6 +293,39 @@ import ThemeToggle from "./ThemeToggle.astro";
     inset: 0;
     background: var(--unlit) center / 100% 100%;
   }
+  .breeze { display: none }
+  @media (prefers-reduced-motion: no-preference) {
+    .breeze {
+      position: absolute;
+      z-index: 1;
+      inset: 39% auto auto 20%;
+      --fall: 10cqw;
+      display: block;
+      pointer-events: none;
+    }
+    .breeze svg {
+      position: absolute;
+      width: clamp(16px, 1.45cqw, 26px);
+      color: #a3b833;
+      opacity: 0;
+      animation: drift 20s linear infinite paused;
+    }
+    .breeze svg + svg {
+      color: #da902d;
+      animation-delay: -10s;
+      scale: .78;
+    }
+    .moving .breeze svg { animation-play-state: running }
+    :global([data-theme="dark"]) .breeze { filter: brightness(.6) }
+    @keyframes drift {
+      0% { transform: rotate(5deg); opacity: 0 }
+      3% { opacity: .92 }
+      7% { transform: translate(-2.5cqw, calc(.23 * var(--fall))) rotate(85deg) scaleX(.65) }
+      15% { transform: translate(1cqw, calc(.54 * var(--fall))) rotate(-20deg) }
+      21% { transform: translate(-2cqw, calc(.77 * var(--fall))) rotate(75deg) scaleX(.55); opacity: .92 }
+      26%, 100% { transform: translate(-1cqw, var(--fall)) rotate(150deg); opacity: 0 }
+    }
+  }
   .desk a {
     position: absolute;
     z-index: 2;
@@ -285,8 +334,7 @@ import ThemeToggle from "./ThemeToggle.astro";
     min-height: 44px;
     border-radius: 6px;
     color: #132442;
-    font-size: max(1rem, 1.45cqw);
-    font-weight: 700;
+    font: 700 clamp(1.25rem, 2.1cqw, 2.5rem)/1 "Caveat Variable", cursive;
   }
   .desk a[href="#about"] {
     left: 21.16%; top: 70.26%; width: 18.06%; height: 10.08%;
@@ -296,21 +344,44 @@ import ThemeToggle from "./ThemeToggle.astro";
   }
   .desk span {
     position: absolute;
-    bottom: calc(100% + 1.25em);
-    left: 31%;
+    bottom: calc(100% + .86em);
+    left: 38%;
     transform: translateX(-50%) rotate(-3deg);
     white-space: nowrap;
-    padding: .35em .9em;
-    background: #ffedc9;
-    border: 2px solid #dfba83;
-    border-radius: 4px;
-    box-shadow: 0 3px 0 #93603e, 0 6px 8px #120f204d;
+    padding: .31em .64em .33em;
+    background: linear-gradient(160deg, #fff6d9, #ffe6b7);
+    border: 1px solid #c49b64;
+    border-radius: 2px 3px 5px 2px;
+    box-shadow: 0 2px 0 #bd8c54, 0 5px 5px #29160045;
   }
-  .desk svg {
+  .desk span::before {
+    content: "";
+    position: absolute;
+    top: -.18em;
+    left: 32%;
+    width: 36%;
+    height: .37em;
+    background: #efd092e0;
+    transform: rotate(4deg);
+    clip-path: polygon(0 0,100% 0,97% 25%,100% 52%,97% 70%,100% 100%,0 100%,3% 75%,0 50%,3% 28%);
+  }
+  .journal span::before { transform: rotate(-4deg) }
+  /* Clip the paper at the rear lamp strut, brass hinge and speaker.
+     The clip opens out below the note to keep the entire journal clickable. */
+  .journal {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    clip-path: polygon(21.4% 57.64%, 32.7% 57.64%, 32.7% 69%, 100% 69%,
+      100% 100%, 0 100%, 0 69%, 24.25% 69%, 24.25% 68.05%, 24.52% 67.75%,
+      24.66% 67.35%, 24.66% 66.42%, 24.2% 65.58%);
+  }
+  .journal a span { width: 12.2cqw; padding-inline: 0; text-align: center }
+  .desk span svg {
     position: absolute;
     top: 100%;
     left: 50%;
-    width: 1.68em;
+    width: 1.18em;
     color: #ffedc9;
     filter: drop-shadow(1px 2px 1px #17142a);
   }
@@ -321,11 +392,18 @@ import ThemeToggle from "./ThemeToggle.astro";
     outline: 3px solid white;
     box-shadow: 0 0 0 8px #113c96;
   }
+  @container (width < 70rem) and (width >= 65rem) {
+    header, header nav { column-gap: 1.45cqw }
+  }
   @container (width < 65rem) {
     header nav { display: none }
   }
-  @media (700px <= width < 840px) {
-    .desk [href="#about"] span { bottom: calc(100% + .65em) }
+  @media (width >= 700px) {
+    @container (width < 60rem) {
+      .journal { clip-path: none }
+      .journal a span { width: auto; padding-inline: .4em; left: 50%; bottom: 50%; transform: translate(-50%, 50%) }
+      .journal span svg { display: none }
+    }
   }
   @media (width < 700px) {
     /* Keep the cat and its focus ring above the crop on shorter screens. */
@@ -353,15 +431,33 @@ import ThemeToggle from "./ThemeToggle.astro";
     .night { --unlit: url(/computer-room/phone-lamp-off.webp) }
     .desk a[href="#about"] { left: 10.7%; top: 70.48%; width: 36.57%; height: 7.21% }
     .desk a[href="#experience"] { left: 40.05%; top: 54.35%; width: 53.73%; height: 13.04% }
-    .desk a { font-size: max(1rem, 4.4cqw) }
+    .breeze { inset: 26% auto auto 10%; --fall: 46cqw }
+    .desk a { font-size: clamp(1.31rem, 6.1cqw, 2rem) }
+    .desk span { padding: .24em .54em; bottom: calc(100% + .82em) }
+    .journal {
+      clip-path: polygon(11.4% 61.55%, 40% 61.55%, 40% 64.55%, 32.8% 64.55%, 32% 64.95%, 32% 69%, 100% 69%,
+        100% 100%, 0 100%, 0 69%, 18.4% 69%, 18.4% 67.55%, 17.2% 66.9%);
+    }
+    .journal a span {
+      left: 35%;
+      width: 26cqw;
+      font-size: 5cqw;
+      letter-spacing: -.045em;
+      padding-inline: 0;
+      transform: translateX(-50%) rotate(2deg);
+      bottom: calc(100% + 1.45em);
+    }
+    .journal span svg { width: 1.65em }
     @container (width < 22rem) {
+      .journal { clip-path: none }
+      .journal a span { width: auto; font-size: inherit }
       .desk a span, .desk [href="#experience"] span {
         left: 50%;
         bottom: 50%;
         transform: translate(-50%, 50%);
         padding: .2em .4em;
       }
-      .desk svg { display: none }
+      .desk span svg { display: none }
       .welcome { width: 76%; margin-inline: auto }
     }
   }
