@@ -1,0 +1,93 @@
+<button type="button" class="lamp" aria-label="Desk lamp" aria-pressed="true" hidden></button>
+<button type="button" class="cat" aria-label="Cat awake" aria-pressed="false" hidden>
+  <svg viewBox="0 0 210 120" aria-hidden="true" preserveAspectRatio="none">
+    <path fill="#fc6062" stroke="#541f28" stroke-width="3" d="M157 -25h10v5h5v-5h10v5h5v10h-5v5h-5v5h-5v5h-5v-5h-5v-5h-5v-5h-5v-10h5z"/>
+  </svg>
+</button>
+<button type="button" class="retro" aria-label="Retro computer" aria-pressed="false" hidden>
+  <svg viewBox="0 0 32 24" aria-hidden="true">
+    <path fill="currentColor" d="M10 5h3v6h-3zm9 0h3v6h-3zM8 13h3v3H8zm13 0h3v3h-3zm-10 3h10v3H11z"/>
+  </svg>
+</button>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>(".desk button")) {
+    function update(on: boolean) {
+      button.setAttribute("aria-pressed", String(on));
+      if (button.classList.contains("cat")) button.title = on ? "Let the cat sleep" : "Wake the cat";
+      else button.title = `Turn ${on ? "off" : "on"} the ${button.getAttribute("aria-label")!.toLowerCase()}`;
+    }
+    update(button.getAttribute("aria-pressed") === "true");
+    button.hidden = false;
+    button.addEventListener("click", () => update(button.getAttribute("aria-pressed") !== "true"));
+  }
+</script>
+
+<style>
+  button {
+    position: absolute;
+    z-index: 2;
+    min-width: 44px;
+    min-height: 44px;
+    pointer-events: auto;
+    cursor: pointer;
+    border-radius: 12%;
+  }
+  button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 0;
+    box-shadow: 0 0 0 8px #113c96;
+  }
+  @media (hover: hover) {
+    button:hover:not(:focus-visible) { box-shadow: 0 0 0 2px #ffebba, 0 0 0 4px #12234899 }
+  }
+  button > * { pointer-events: none }
+  .lamp { left: 25%; top: 45%; width: 8.6%; height: 12.5% }
+  :global([data-theme="light"]) .lamp[aria-pressed="true"]::before {
+    content: "";
+    position: absolute;
+    inset: 31% -75% -180%;
+    background: radial-gradient(ellipse 26% 14% at 50% 17%, #fffde2ed, #ffcc5766 48%, transparent),
+                radial-gradient(ellipse 50% 47% at 50% 62%, #ffbf494d, transparent);
+    pointer-events: none;
+  }
+  .cat { left: 2.2%; top: 74.4%; width: 13.9%; height: 12.2% }
+  .cat svg { width: 100%; height: 100%; overflow: visible }
+  .cat[aria-pressed="true"]::before, .cat[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    width: 5%;
+    height: 8%;
+    background: #201817;
+    border: .13cqw solid #f7cc68;
+    border-radius: 50%;
+  }
+  .cat::before { left: 66%; top: 54% }
+  .cat::after { left: 80%; top: 60% }
+  .retro { left: 91.7%; top: 18%; width: 7.8%; height: 11.5% }
+  .retro svg {
+    position: absolute;
+    left: 14%; top: 17%;
+    width: 52%; height: 42%;
+    color: #c1ffd1;
+    background: #16433f;
+    box-shadow: inset 0 0 .5cqw #62f7b373, 0 0 .8cqw #66ffbf77;
+    border-radius: 12%;
+    transform: skewY(-3deg);
+  }
+  [aria-pressed="false"] svg { display: none }
+  @media (prefers-reduced-motion: no-preference) {
+    .retro[aria-pressed="true"] svg { animation: startup 360ms ease-out }
+    @keyframes startup {
+      from { transform: scale(.15, .04) }
+      40% { transform: scale(1, .04) }
+    }
+  }
+  @media (width < 700px) {
+    .retro { display: none }
+    .lamp { left: 19%; top: 53%; width: 18%; height: 8.5% }
+    .cat { left: 2%; top: 80.8%; width: 24%; height: 7% }
+    .cat::before { left: 67%; top: 57% }
+    .cat::after { left: 82%; top: 57% }
+  }
+</style>

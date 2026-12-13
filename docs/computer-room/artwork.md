@@ -55,3 +55,18 @@ Sizes are in KiB, rounded to one decimal.
 ## Artwork review
 
 Reviewed all four browser captures at 1512 × 982 and 402 × 874 CSS pixels in headless Chrome. The journal edges, monitor frames and desk lines stay aligned through both lighting states. The phone requested only its 402 px portrait at 1× and its 804 px portrait at 3×. The desktop used the 1512 px asset at 1× and 2×. The largest files retain the source detail, with the browser scaling them for higher-density displays. These checks used a standalone picture preview at the device viewport sizes.
+
+## Room interactions (#10)
+
+The vine and the cat’s flank reuse small, feathered regions of the current WebP in
+[Room.astro](../../src/components/Room.astro). Keep their positions in sync with
+the button bounds in [RoomDetails.astro](../../src/components/RoomDetails.astro).
+The lamp starts on in both themes. Daylight adds a warm CSS glow. At night the
+exporter’s `*-lamp-off.webp` overlays restore the pixels beneath the lamp layer
+when the light is off. The shelf computer is only present in the wide composition.
+
+To review, tap the cat and lamp at 402 × 874, then try all three objects by
+pointer and keyboard at 1512 × 982. Check that changing the theme preserves the
+lamp setting and that the journal and monitor still navigate. Pause and resume
+the room, scroll past it, and switch tabs. Reduced motion should leave the room
+still and all three objects usable without transitions.

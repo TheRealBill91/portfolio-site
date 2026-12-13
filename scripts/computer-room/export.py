@@ -162,6 +162,13 @@ def export_room(name, room, layer_root):
             )
             print(f"{path.name}  {width} × {height}  {path.stat().st_size:,} bytes")
 
+    # Overlay only the unlit portion of the night plate when the lamp is off.
+    night = themes["night"]
+    unlit = combine(size, [*geometry.values(), night["ambient"], night["window"], night["screens"]])
+    mask = night["lamp"].getchannel("A").point(lambda a: min(255, a * 32))
+    unlit.putalpha(mask)
+    unlit.save(PUBLIC / f"{name}-lamp-off.webp", "WEBP", quality=85, method=6)
+
     if layer_root:
         destination = layer_root / name
         destination.mkdir(parents=True, exist_ok=True)

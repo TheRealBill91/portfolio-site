@@ -1,6 +1,7 @@
 ---
 import "@fontsource-variable/caveat";
 import { profile } from "../data/profile";
+import RoomDetails from "./RoomDetails.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 ---
 
@@ -17,6 +18,12 @@ import ThemeToggle from "./ThemeToggle.astro";
         LinkedIn
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg>
       </a>
+      <button id="motion" type="button" aria-label="Pause room motion" title="Pause room motion" hidden>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+          <path d="M4 3h3v12H4zm7 0h3v12h-3z"/>
+          <path d="M5 2v14l11-7z"/>
+        </svg>
+      </button>
       <ThemeToggle />
     </header>
     <div class="welcome" id="welcome" tabindex="-1">
@@ -26,13 +33,17 @@ import ThemeToggle from "./ThemeToggle.astro";
   </div>
   <nav class="desk" aria-label="Explore the room">
     {["day", "night"].map(time => (
-      <picture class={time}>
-        <source media="(width <= 402px) and (resolution <= 1dppx)" srcset={`/computer-room/phone-${time}-402.webp`} />
-        <source media="(width < 700px)" srcset={`/computer-room/phone-${time}-804.webp`} />
-        <source media="(width <= 756px) and (resolution <= 1dppx)" srcset={`/computer-room/desktop-${time}-756.webp`} />
-        <img src={`/computer-room/desktop-${time}-1512.webp`} alt="" />
-      </picture>
+      <div class={time}>
+        <picture>
+          <source media="(width <= 402px) and (resolution <= 1dppx)" srcset={`/computer-room/phone-${time}-402.webp`} />
+          <source media="(width < 700px)" srcset={`/computer-room/phone-${time}-804.webp`} />
+          <source media="(width <= 756px) and (resolution <= 1dppx)" srcset={`/computer-room/desktop-${time}-756.webp`} />
+          <img src={`/computer-room/desktop-${time}-1512.webp`} alt="" />
+        </picture>
+        {time === "night" && <div class="unlit"></div>}
+      </div>
     ))}
+    <RoomDetails />
     {profile.destinations.map(({ href, label }) => (
       <a href={href}>
         <span>
@@ -49,10 +60,40 @@ import ThemeToggle from "./ThemeToggle.astro";
 <script>
   // Keep a painted room visible if the other plate is still in flight.
   for (const image of document.querySelectorAll<HTMLImageElement>(".desk picture img")) {
-    const ready = () => image.parentElement?.classList.add("loaded");
+    const ready = () => {
+      const plate = image.closest<HTMLElement>(".day, .night")!;
+      plate.style.setProperty("--art", `url("${image.currentSrc}")`);
+      plate.classList.add("loaded");
+    };
     if (image.complete && image.naturalWidth) ready();
-    else image.addEventListener("load", ready, { once: true });
+    image.addEventListener("load", ready);
   }
+
+  const desk = document.querySelector<HTMLElement>(".desk")!;
+  const motion = document.querySelector<HTMLButtonElement>("#motion")!;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let visible = false;
+  let paused = false;
+
+  function updateMotion() {
+    motion.hidden = reduced.matches;
+    motion.title = paused ? "Resume room motion" : "Pause room motion";
+    motion.setAttribute("aria-label", motion.title);
+    motion.classList.toggle("paused", paused);
+    desk.classList.toggle("moving", visible && !document.hidden && !paused && !reduced.matches);
+  }
+
+  motion.addEventListener("click", () => {
+    paused = !paused;
+    updateMotion();
+  });
+  reduced.addEventListener("change", updateMotion);
+  document.addEventListener("visibilitychange", updateMotion);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    updateMotion();
+  }).observe(desk);
+  updateMotion();
 </script>
 
 <style>
@@ -101,6 +142,16 @@ import ThemeToggle from "./ThemeToggle.astro";
     font-weight: 600;
   }
   header a { min-height: 44px; gap: .25em }
+  #motion {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    cursor: pointer;
+  }
+  #motion svg { margin: auto }
+  #motion.paused path:first-child, #motion:not(.paused) path:last-child { display: none }
+  #motion:focus-visible { outline: 3px solid white; box-shadow: 0 0 0 8px #113c96 }
   .brand { margin-right: auto; justify-content: center; width: 44px }
   .brand img { filter: brightness(.45) }
   :global([data-theme="dark"]) .brand img { filter: brightness(0) invert(1) }
@@ -145,14 +196,14 @@ import ThemeToggle from "./ThemeToggle.astro";
     aspect-ratio: 1512 / 982;
     pointer-events: none;
   }
-  picture, picture img {
+  .day, .night, picture, picture img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
   }
   /* Fade only the top plate so the wall never bleeds through the furniture. */
-  .night { opacity: 0 }
+  .night { opacity: 0; --unlit: url(/computer-room/desktop-lamp-off.webp) }
   :global([data-theme="dark"]) .night { opacity: 1 }
   :global([data-theme="dark"]) .desk:not(:has(.night.loaded)) .day {
     filter: brightness(.32) saturate(.7);
@@ -168,6 +219,51 @@ import ThemeToggle from "./ThemeToggle.astro";
                   color var(--lighting-time) steps(2, jump-none);
     }
     .desk:has(.day.loaded) .night.loaded { transition: opacity var(--lighting-time) ease-in-out }
+  }
+  /* Reuse the selected plate in small feathered windows over the vine and flank.
+     Background position is relative to the space left after subtracting the window. */
+  @media (prefers-reduced-motion: no-preference) {
+    .loaded::before, .loaded::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      width: calc(var(--width) * 1%);
+      height: calc(var(--height) * 1%);
+      left: var(--x);
+      top: var(--y);
+      background: var(--art) no-repeat;
+      background-size: calc(10000% / var(--width)) calc(10000% / var(--height));
+      background-position: calc(var(--x) * 100 / (100 - var(--width))) calc(var(--y) * 100 / (100 - var(--height)));
+      mask-image: radial-gradient(ellipse closest-side, black 65%, transparent);
+      animation-play-state: paused;
+      animation-iteration-count: infinite;
+    }
+    .loaded::before {
+      --x: 17%; --y: 30%; --width: 7; --height: 15;
+      transform-origin: top;
+      animation-name: sway;
+      animation-duration: 8s;
+    }
+    .loaded::after {
+      --x: 1%; --y: 71%; --width: 10; --height: 15;
+      transform-origin: bottom;
+      animation-name: breathe;
+      animation-duration: 4.6s;
+    }
+    .moving .loaded::before, .moving:not(:has(:global(.cat[aria-pressed="true"]))) .loaded::after {
+      animation-play-state: running;
+    }
+    @keyframes sway {
+      30% { transform: rotate(1.4deg) }
+      72% { transform: rotate(-1.1deg) }
+    }
+    @keyframes breathe { 44% { transform: scaleY(1.025) } }
+  }
+  .day, .night { isolation: isolate }
+  .night:has(~ :global(.lamp[aria-pressed="false"])) .unlit {
+    position: absolute;
+    inset: 0;
+    background: var(--unlit) center / 100% 100%;
   }
   .desk a {
     position: absolute;
@@ -216,9 +312,12 @@ import ThemeToggle from "./ThemeToggle.astro";
   @container (width < 60rem) {
     header nav { display: none }
   }
+  @media (700px <= width < 840px) {
+    .desk [href="#about"] span { bottom: calc(100% + .65em) }
+  }
   @media (width < 700px) {
-    /* Trim only the foreground below the journal on shorter screens. */
-    .room { --crop: clamp(-39cqw, 58svh - 109.9cqw, 0px) }
+    /* Keep the cat and its focus ring above the crop on shorter screens. */
+    .room { --crop: clamp(-21cqw, 58svh - 109.9cqw, 0px) }
     .room::after { height: calc(100cqw * 874 / 402 - 95.5cqw + var(--crop)) }
     .wall { min-height: min(95.5cqw, 44svh); padding-top: max(env(safe-area-inset-top), 4cqw) }
     header {
@@ -237,10 +336,13 @@ import ThemeToggle from "./ThemeToggle.astro";
       aspect-ratio: 402 / 874;
       bottom: var(--crop);
     }
+    .loaded::before { --x: 8.5%; --y: 20%; --width: 7; --height: 10 }
+    .loaded::after { --x: 0%; --y: 79%; --width: 17; --height: 8 }
+    .night { --unlit: url(/computer-room/phone-lamp-off.webp) }
     .desk a[href="#about"] { left: 10.7%; top: 70.48%; width: 36.57%; height: 7.21% }
     .desk a[href="#experience"] { left: 40.05%; top: 54.35%; width: 53.73%; height: 13.04% }
     .desk a { font-size: max(1rem, 4.4cqw) }
-    @container (width < 20rem) {
+    @container (width < 22rem) {
       .desk a span, .desk [href="#experience"] span {
         left: 50%;
         bottom: 50%;
