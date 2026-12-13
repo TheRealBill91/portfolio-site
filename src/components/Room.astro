@@ -3,16 +3,20 @@ import "@fontsource-variable/caveat";
 import { profile } from "../data/profile";
 import RoomDetails from "./RoomDetails.astro";
 import ThemeToggle from "./ThemeToggle.astro";
+
+interface Props { notFound?: boolean }
+const { notFound = false } = Astro.props;
+const home = notFound ? "/" : "";
 ---
 
 <div class="room">
   <div class="wall">
     <header>
-      <a class="brand" href="#top" aria-label="Bill Cummings — back to top">
-        <img src="/favicon.svg?v=5" width="40" height="40" alt="" />
+      <a class="brand" href={notFound ? "/" : "#top"} aria-label={notFound ? "Bill Cummings — home" : "Bill Cummings — back to top"}>
+        <img src="/favicon.svg?v=6" width="40" height="40" alt="" />
       </a>
       <nav aria-label="Main">
-        {profile.destinations.map(({ href, label }) => <a class="link" href={href}>{label}</a>)}
+        {profile.destinations.map(({ href, label }) => <a class="link" href={home + href}>{label}</a>)}
       </nav>
       <a class="link" href={profile.linkedin} target="_blank" rel="noopener noreferrer">
         LinkedIn
@@ -36,8 +40,18 @@ import ThemeToggle from "./ThemeToggle.astro";
       </div>
     </header>
     <div class="welcome" id="welcome" tabindex="-1">
-      <h1>{profile.greeting}</h1>
-      <p>{profile.intro}</p>
+      {notFound ? (
+        <>
+          <h1>404</h1>
+          <p>Page not found.</p>
+          <a class="home" href="/">← Back home</a>
+        </>
+      ) : (
+        <>
+          <h1>{profile.greeting}</h1>
+          <p>{profile.intro}</p>
+        </>
+      )}
     </div>
   </div>
   <nav class="desk" aria-label="Explore the room">
@@ -64,7 +78,7 @@ import ThemeToggle from "./ThemeToggle.astro";
     <RoomDetails />
     {profile.destinations.map(({ href, label }) => (
       <div class:list={{ journal: href === "#about" }}>
-        <a href={href}>
+        <a href={home + href}>
           <span>
             {label}
             <svg aria-hidden="true" viewBox="0 0 40 44" fill="currentColor">
@@ -183,8 +197,22 @@ import ThemeToggle from "./ThemeToggle.astro";
   #motion.paused path:first-child, #motion:not(.paused) path:last-child { display: none }
   .controls button:focus-visible { outline: 3px solid white; box-shadow: 0 0 0 8px #113c96 }
   .brand { margin-right: auto; justify-content: center; width: 44px }
-  .brand img { filter: brightness(.45) }
-  :global([data-theme="dark"]) .brand img { filter: brightness(0) invert(1) }
+  .home {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: .6rem;
+    padding: .45em 1em;
+    border: 2px solid #102348;
+    border-radius: .45rem;
+    background: #fff0cc;
+    box-shadow: 0 4px #102348;
+    color: #102348;
+    font-size: max(1rem, 1.3cqw);
+    font-weight: 650;
+  }
+  .home:hover { background: #ffda8c }
+  .home:focus-visible { outline: 3px solid white; box-shadow: 0 0 0 8px #113c96 }
   .welcome {
     margin: auto;
     padding: 1.4cqw 0 max(2cqw, 4.6rem - 5.5cqw);
@@ -338,10 +366,10 @@ import ThemeToggle from "./ThemeToggle.astro";
     color: #132442;
     font: 700 clamp(1.25rem, 2.1cqw, 2.5rem)/1 "Caveat Variable", cursive;
   }
-  .desk a[href="#about"] {
+  .desk a[href$="#about"] {
     left: 21.16%; top: 70.26%; width: 18.06%; height: 10.08%;
   }
-  .desk a[href="#experience"] {
+  .desk a[href$="#experience"] {
     left: 55.42%; top: 48.47%; width: 19.78%; height: 17.92%;
   }
   .desk span {
@@ -387,8 +415,8 @@ import ThemeToggle from "./ThemeToggle.astro";
     color: var(--arrow, #ffedc9);
     filter: drop-shadow(1px 2px 1px #17142a);
   }
-  .desk [href="#experience"] span { left: 73%; transform: translateX(-50%) rotate(2deg) }
-  .desk [href="#experience"] svg { left: 30%; transform: scaleX(-1) }
+  .desk [href$="#experience"] span { left: 73%; transform: translateX(-50%) rotate(2deg) }
+  .desk [href$="#experience"] svg { left: 30%; transform: scaleX(-1) }
   /* At night the monitor lights the lower edge of its note. Only the
      journal sits in the lamp beam, with a little reflected light when off. */
   :global([data-theme="dark"]) .desk a {
@@ -444,9 +472,6 @@ import ThemeToggle from "./ThemeToggle.astro";
       padding-inline: max(4cqw, env(safe-area-inset-left)) max(4cqw, env(safe-area-inset-right));
       gap: 4cqw;
     }
-    .brand { background: #fff3dc; border-radius: 50% }
-    .brand img { width: 32px }
-    :global([data-theme="dark"]) .brand img { filter: brightness(.45) }
     .welcome { width: 69%; padding: 6cqw 0; margin-left: 18% }
     h1 { font-size: max(3rem, 20cqw); max-width: 3.3em }
     h1::after { right: 18% }
@@ -458,8 +483,8 @@ import ThemeToggle from "./ThemeToggle.astro";
     .loaded::before { --x: 8.5%; --y: 20%; --width: 7; --height: 10 }
     .loaded::after { --x: 0%; --y: 79%; --width: 17; --height: 8 }
     .night { --unlit: url(/computer-room/phone-lamp-off.webp) }
-    .desk a[href="#about"] { left: 10.7%; top: 70.48%; width: 36.57%; height: 7.21% }
-    .desk a[href="#experience"] { left: 40.05%; top: 54.35%; width: 53.73%; height: 13.04% }
+    .desk a[href$="#about"] { left: 10.7%; top: 70.48%; width: 36.57%; height: 7.21% }
+    .desk a[href$="#experience"] { left: 40.05%; top: 54.35%; width: 53.73%; height: 13.04% }
     .breeze { inset: 26% auto auto 10%; --fall: 46cqw }
     .desk a { font-size: clamp(1.31rem, 6.1cqw, 2rem) }
     .desk span { padding: .24em .54em; bottom: calc(100% + .82em) }
@@ -480,7 +505,7 @@ import ThemeToggle from "./ThemeToggle.astro";
     @container (width < 22rem) {
       .journal { clip-path: none }
       .journal a span { width: auto; font-size: inherit }
-      .desk a span, .desk [href="#experience"] span {
+      .desk a span, .desk [href$="#experience"] span {
         left: 50%;
         bottom: 50%;
         transform: translate(-50%, 50%);

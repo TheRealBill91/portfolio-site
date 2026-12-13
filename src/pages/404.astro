@@ -1,5 +1,7 @@
 ---
-import SiteIcons from "../components/SiteIcons.astro";
+import Room from "../components/Room.astro";
+import SiteHead from "../components/SiteHead.astro";
+import { profile } from "../data/profile";
 import "../styles/global.css";
 ---
 
@@ -9,19 +11,12 @@ import "../styles/global.css";
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <script is:inline>
-      document.documentElement.dataset.theme =
-        sessionStorage.getItem("theme") ??
-        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    </script>
-    <title>Page not found</title>
-    <SiteIcons />
+    <title>Page not found · {profile.name}</title>
+    <SiteHead />
   </head>
   <body class="font-sans">
-    <main class="mx-auto flex min-h-dvh max-w-2xl flex-col justify-center px-6">
-      <p class="text-sm text-[var(--muted)]">404</p>
-      <h1 class="mt-2 text-2xl font-semibold tracking-tight">This page doesn't exist.</h1>
-      <a href="/" class="mt-6 text-[var(--accent)] underline-offset-4 hover:underline">← Back home</a>
+    <main>
+      <Room notFound />
     </main>
   </body>
 </html>
