@@ -4,7 +4,7 @@ Single-page personal site built with [Astro](https://astro.build) and Tailwind C
 
 - Content: `src/data/profile.ts`
 - [Computer room design notes and layout sketches](docs/computer-room/README.md)
-- Pages: `src/pages/index.astro` and `src/pages/404.astro` share the interactive room, Caveat lettering and Geist typography.
+- Pages: `src/pages/index.astro` and `src/pages/404.astro` share the interactive room and Geist typography. Caveat is used for the desk notes, section headings and 404.
 - Styles & color tokens: `src/styles/global.css`
 
 ```bash
@@ -16,6 +16,8 @@ npm run build    # type-checks, then outputs static files to dist/
 ## Artwork and sharing
 
 The exported artwork is checked in. After changing the [room sources or lighting](docs/computer-room/artwork.md), run `python3 scripts/computer-room/export.py` with NumPy and a WebP-enabled Pillow installation. Review both desktop and phone compositions in daylight and at night.
+
+The homepage greeting uses [Room Brush](scripts/computer-room/greeting.py), custom lettering for this site (all rights reserved, no third-party font license). It includes just the characters in the greeting. If the copy changes, add any missing glyphs to the script, rebuild `public/fonts/room-brush.woff2` with `python3 scripts/computer-room/greeting.py` (requires fonttools and brotli), and check both line breaks and underline clearance.
 
 Edit the BC keycap on the 16 × 16 grid in `public/favicon.svg`. The header and both HTML templates in `scripts/og/` use this file. The share card also uses the exported desktop day scene and the local Caveat font.
 
