@@ -217,6 +217,12 @@ const [about, work] = profile.destinations;
     font: 700 clamp(2.5rem, 5vw, 3.75rem)/1 "Caveat Variable", cursive;
     color: var(--fg);
   }
+  /* Keep the anchor destination focused without outlining the full grid cell. */
+  h2:focus { outline: none }
+  h2:focus-visible {
+    text-decoration: underline .065em;
+    text-underline-offset: .14em;
+  }
   .bio { font-size: 1.125rem }
   .bio p:first-child {
     font-size: 1.25rem;

@@ -38,6 +38,7 @@
 <script>
   const sound = document.querySelector<HTMLButtonElement>("#sound")!;
   let audio: AudioContext | undefined;
+  let purr: AudioBufferSourceNode | undefined;
   if (window.AudioContext) sound.hidden = false;
 
   sound.addEventListener("click", () => {
@@ -45,15 +46,40 @@
     if (enable) {
       audio ??= new AudioContext();
       void audio.resume();
+    } else {
+      purr?.stop();
     }
     sound.setAttribute("aria-pressed", String(enable));
     sound.title = enable ? "Mute room sounds" : "Enable room sounds";
   });
 
+  // One breath of softly pulsing, low-pass filtered noise. No ambient loop.
+  function wakePurr(context: AudioContext) {
+    const rate = context.sampleRate;
+    const buffer = context.createBuffer(1, Math.round(rate * 1.25), rate);
+    const samples = buffer.getChannelData(0);
+    let rumble = 0;
+    let phase = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const t = i / rate;
+      phase += (24 + 2 * Math.sin(t * 5)) / rate;
+      const pulse = (.5 + .5 * Math.cos(phase * 2 * Math.PI)) ** 3;
+      const breath = Math.sin(Math.PI * i / samples.length) * (.73 - .27 * Math.cos(10 * t));
+      rumble += (Math.random() * 2 - 1 - rumble) * (1500 / rate);
+      samples[i] = breath * (.14 + pulse) * (.48 * rumble + .052 * Math.sin(phase * 8 * Math.PI));
+    }
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.connect(context.destination);
+    source.onended = () => {
+      if (purr === source) purr = undefined;
+    };
+    purr = source;
+    source.start();
+  }
+
   // A spring switch has two impacts, the initial press and the latch catching.
-  function switchClick(on: boolean, computer: boolean) {
-    if (!audio || sound.getAttribute("aria-pressed") !== "true") return;
-    if (audio.state !== "running") void audio.resume();
+  function switchClick(on: boolean, computer: boolean, audio: AudioContext) {
     const rate = audio.sampleRate;
     const buffer = audio.createBuffer(1, Math.ceil(rate * .12), rate);
     const samples = buffer.getChannelData(0);
@@ -86,7 +112,14 @@
     button.addEventListener("click", () => {
       const on = button.getAttribute("aria-pressed") !== "true";
       update(on);
-      if (!button.classList.contains("cat")) switchClick(on, button.classList.contains("retro"));
+      if (!audio || sound.getAttribute("aria-pressed") !== "true") return;
+      if (audio.state !== "running") void audio.resume();
+      if (button.classList.contains("cat")) {
+        purr?.stop();
+        if (on) wakePurr(audio);
+      } else {
+        switchClick(on, button.classList.contains("retro"), audio);
+      }
     });
   }
 </script>
