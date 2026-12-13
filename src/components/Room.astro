@@ -48,7 +48,13 @@ const home = notFound ? "/" : "";
         </>
       ) : (
         <>
-          <h1>{profile.greeting}</h1>
+          <h1 class="greeting">
+            {profile.greeting}
+            <svg aria-hidden="true" viewBox="0 0 340 44" fill="currentColor">
+              <path d="M1 40Q49 17 137 9L126 8Q235 -3 312 10L305 11Q345 16 337 22L331 21L333 24C236 9 110 17 7 44L10 42Q-2 46 1 40Z"/>
+              <path d="M42 25Q106 6 205 4Q112 9 42 25M264 5L310 8L299 9Z"/>
+            </svg>
+          </h1>
           <p>{profile.intro}</p>
         </>
       )}
@@ -131,6 +137,18 @@ const home = notFound ? "/" : "";
 </script>
 
 <style>
+  @font-face {
+    font-family: "Room Brush";
+    src: url("/fonts/room-brush.woff2") format("woff2");
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Brush Fallback";
+    src: local("Arial"), local("Liberation Sans"), local("Roboto");
+    size-adjust: 85%;
+  }
+
   .room {
     --lighting-time: 0ms;
     --wall: #b0d6f4;
@@ -176,11 +194,6 @@ const home = notFound ? "/" : "";
     font-size: clamp(.9rem, 1.25cqw, 1.25rem);
     font-weight: 600;
   }
-  header nav a {
-    font: 700 clamp(1.3125rem, 1.8cqw, 2rem)/1 "Caveat Variable", cursive;
-    transform: rotate(-2deg);
-  }
-  header nav a + a { transform: rotate(1deg) }
   header a { min-height: 44px; gap: .25em }
   header a:hover { color: inherit }
   .controls { display: flex; gap: clamp(6px, .8cqw, 12px) }
@@ -215,7 +228,7 @@ const home = notFound ? "/" : "";
   .home:focus-visible { outline: 3px solid white; box-shadow: 0 0 0 8px #113c96 }
   .welcome {
     margin: auto;
-    padding: 1.4cqw 0 max(2cqw, 4.6rem - 5.5cqw);
+    padding: calc(1.4cqw + var(--offset, 0px)) 0 max(2cqw - var(--offset, 0px), 4.6rem - 5.5cqw);
     width: 48%;
   }
   h1 {
@@ -226,7 +239,7 @@ const home = notFound ? "/" : "";
     letter-spacing: -.045em;
     transform: rotate(-3deg);
   }
-  h1::after {
+  h1:not(.greeting)::after {
     content: "";
     position: absolute;
     width: 54%;
@@ -237,6 +250,19 @@ const home = notFound ? "/" : "";
     border-radius: 50%;
     transform: rotate(-2deg);
   }
+  .greeting {
+    font: max(3rem, 8.4cqw)/1 "Room Brush", "Brush Fallback", sans-serif;
+    letter-spacing: normal;
+    transform: rotate(-1deg);
+  }
+  .greeting svg {
+    position: absolute;
+    width: 56%;
+    right: 5%;
+    bottom: -.25em;
+    pointer-events: none;
+  }
+  .greeting + p { margin-top: 1.8em }
   p {
     font-size: max(1.1rem, 1.85cqw);
     line-height: 1.3;
@@ -449,6 +475,9 @@ const home = notFound ? "/" : "";
     outline: 3px solid white;
     box-shadow: 0 0 0 8px #113c96;
   }
+  @container (width < 32rem) {
+    .greeting { line-height: 1.25 }
+  }
   @container (width < 70rem) and (width >= 65rem) {
     header, header nav { column-gap: 1.45cqw }
   }
@@ -456,6 +485,8 @@ const home = notFound ? "/" : "";
     header nav { display: none }
   }
   @media (width >= 700px) {
+    /* Trade spare space below the intro for header clearance without moving the desk. */
+    .welcome:has(.greeting) { --offset: clamp(0px, 4cqw - 3rem, .8cqw) }
     @container (width < 60rem) {
       .journal { clip-path: none }
       .journal a span { width: auto; padding-inline: .4em; left: 50%; bottom: 50%; transform: translate(-50%, 50%) }
@@ -474,7 +505,11 @@ const home = notFound ? "/" : "";
     }
     .welcome { width: 69%; padding: 6cqw 0; margin-left: 18% }
     h1 { font-size: max(3rem, 20cqw); max-width: 3.3em }
-    h1::after { right: 18% }
+    h1:not(.greeting)::after { right: 18% }
+    .greeting { font-size: max(3rem, 20cqw); line-height: 1.25 }
+    .welcome:has(.greeting) { padding-block: 2cqw 4cqw }
+    .greeting + p { margin-top: 1.25em }
+    .greeting svg { right: 16%; bottom: -.03em }
     p { font-size: max(1.1rem, 4.8cqw); margin-top: 1.5em }
     .desk {
       aspect-ratio: 402 / 874;
