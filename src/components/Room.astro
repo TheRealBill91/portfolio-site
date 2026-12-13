@@ -118,7 +118,7 @@ import ThemeToggle from "./ThemeToggle.astro";
 
 <style>
   .room {
-    --lighting-time: 480ms;
+    --lighting-time: 0ms;
     --wall: #b0d6f4;
     position: relative;
     isolation: isolate;
@@ -131,6 +131,7 @@ import ThemeToggle from "./ThemeToggle.astro";
     --wall: #243046;
     color: #ffebc6;
   }
+  :global([data-lighting-ready]) .room { --lighting-time: 480ms }
 
   /* Reserve the lower part of the plate. Extra lines move the whole desk down. */
   .room::after {
@@ -167,6 +168,7 @@ import ThemeToggle from "./ThemeToggle.astro";
   }
   header nav a + a { transform: rotate(1deg) }
   header a { min-height: 44px; gap: .25em }
+  header a:hover { color: inherit }
   .controls { display: flex; gap: clamp(6px, .8cqw, 12px) }
   .controls button {
     width: 44px;
@@ -485,7 +487,7 @@ import ThemeToggle from "./ThemeToggle.astro";
         padding: .2em .4em;
       }
       .desk span svg { display: none }
-      .welcome { width: 76%; margin-inline: auto }
+      .welcome { width: 70%; margin-inline: auto }
     }
   }
 </style>
