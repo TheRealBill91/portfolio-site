@@ -9,6 +9,18 @@
     <rect width="24" height="24" fill="transparent" stroke="none" pointer-events="all"/>
     <path d="M2 12h9v3H9v2H7v2h4v3H2v-3h2v-2h2v-2H2zM12 1h10v3h-2v2h-2v2h-2v1h6v3H12V9h2V7h2V5h2V4h-6z"/>
   </svg>
+  <!-- Trace the eyelids in each composition. The desktop cat tilts its head. -->
+  <svg class="eyes wide" viewBox="0 0 210 120" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#291912" d="M138 65h6v1h3v1h2v2h2v3h1v5h-6v-1h-4v-2h-2v-3h-1v-3h-1z M165 81v-5h2v-2h3v-2h12v2h-2v3h-2v2h-4v1h-5v1z"/>
+    <path fill="#bd813a" d="M141 68h2v5h-2z M148 71h2v4h-2z M168 76h3v3h-4v-2h1z M176 74h3v2h-1v1h-2z"/>
+    <path fill="#f5ce79" d="M142 73h3v2h-3z M148 74h2v1h-2z M169 78h2v1h-2z M175 77h2v1h-2z"/>
+    <path fill="#fff5db" d="M143 68h2v2h-2z M171 74h2v2h-2z"/>
+  </svg>
+  <svg class="eyes portrait" viewBox="0 0 96 61" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#291912" d="M62 35h5v1h2v1h1v1h1v3h-5v-1h-2v-2h-1v-2h-1z M77 41v-3h1v-1h2v-1h6v1h-1v2h-2v1h-2v1z"/>
+    <path fill="#e3ac54" d="M64 37h1v2h-1z M68 38h1v1h1v1h-2z M78 39h2v1h-2z M82 38h2v1h-2z"/>
+    <path fill="#fff5db" d="M65 37h1v1h-1z M80 38h1v1h-1z"/>
+  </svg>
   <svg class="heart" viewBox="0 0 210 120" aria-hidden="true" preserveAspectRatio="none">
     <path fill="#fc6062" stroke="#541f28" stroke-width="3" d="M157 -25h10v5h5v-5h10v5h5v10h-5v5h-5v5h-5v5h-5v-5h-5v-5h-5v-5h-5v-10h5z"/>
   </svg>
@@ -107,17 +119,9 @@
   }
   .cat { left: 2.2%; top: 74.4%; width: 13.9%; height: 12.2% }
   .heart { width: 100%; height: 100%; overflow: visible }
-  .cat[aria-pressed="true"]::before, .cat[aria-pressed="true"]::after {
-    content: "";
-    position: absolute;
-    width: 5%;
-    height: 8%;
-    background: #201817;
-    border: .13cqw solid #f7cc68;
-    border-radius: 50%;
-  }
-  .cat::before { left: 66%; top: 54% }
-  .cat::after { left: 80%; top: 60% }
+  .eyes { position: absolute; inset: 0; width: 100%; height: 100% }
+  :global([data-theme="dark"]) .eyes { filter: brightness(.55) }
+  .eyes.portrait { display: none }
   .retro { left: 91.7%; top: 18%; width: 7.8%; height: 11.5% }
   .screen {
     position: absolute;
@@ -145,7 +149,7 @@
   .lamp[aria-pressed="false"] .hint { fill: #b8d9ef }
   .cat .hint { right: 12%; top: -23%; fill: #fff1d1 }
   .retro .hint { right: 12%; fill: #a9ffd6 }
-  [aria-pressed="false"] :is(.heart, .screen),
+  button[aria-pressed="false"] :is(.eyes, .heart, .screen),
   .cat[aria-pressed="true"] .hint { display: none }
   @media (hover: hover) {
     button:hover .hint { scale: 1.2; filter: brightness(1.2) drop-shadow(0 2px 1px #10172955) }
@@ -163,7 +167,7 @@
     .retro { display: none }
     .lamp { left: 19%; top: 53%; width: 18%; height: 8.5% }
     .cat { left: 2%; top: 80.8%; width: 24%; height: 7% }
-    .cat::before { left: 67%; top: 57% }
-    .cat::after { left: 82%; top: 57% }
+    .eyes.wide { display: none }
+    .eyes.portrait { display: block }
   }
 </style>
