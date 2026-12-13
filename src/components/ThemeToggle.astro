@@ -4,7 +4,7 @@
   aria-label="Night mode"
   aria-pressed="false"
   title="Switch room lighting"
-  class="relative inline-flex overflow-hidden size-11 shrink-0 cursor-pointer items-center justify-center rounded-full"
+  class="relative inline-flex overflow-hidden size-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full"
 >
   <svg class="icon-moon size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
@@ -49,6 +49,10 @@
     applyTheme(root.hasAttribute("data-manual-theme") ? root.dataset.theme === "dark" : system.matches);
   }
   followSystem();
+  // Let WebKit paint the initial palette before enabling transitions.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    root.dataset.lightingReady = "";
+  }));
   system.addEventListener("change", followSystem);
 
   button.addEventListener("click", () => {
