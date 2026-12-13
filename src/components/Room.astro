@@ -18,13 +18,22 @@ import ThemeToggle from "./ThemeToggle.astro";
         LinkedIn
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg>
       </a>
-      <button id="motion" type="button" aria-label="Pause room motion" title="Pause room motion" hidden>
-        <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
-          <path d="M4 3h3v12H4zm7 0h3v12h-3z"/>
-          <path d="M5 2v14l11-7z"/>
-        </svg>
-      </button>
-      <ThemeToggle />
+      <div class="controls">
+        <button id="sound" type="button" aria-label="Room sounds" aria-pressed="false" title="Enable room sounds" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3z"/>
+            <path d="m16 10 5 5m0-5-5 5"/>
+            <path d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
+          </svg>
+        </button>
+        <button id="motion" type="button" aria-label="Pause room motion" title="Pause room motion" hidden>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+            <path d="M4 3h3v12H4zm7 0h3v12h-3z"/>
+            <path d="M5 2v14l11-7z"/>
+          </svg>
+        </button>
+        <ThemeToggle />
+      </div>
     </header>
     <div class="welcome" id="welcome" tabindex="-1">
       <h1>{profile.greeting}</h1>
@@ -142,16 +151,19 @@ import ThemeToggle from "./ThemeToggle.astro";
     font-weight: 600;
   }
   header a { min-height: 44px; gap: .25em }
-  #motion {
+  .controls { display: flex; gap: clamp(6px, .8cqw, 12px) }
+  .controls button {
     width: 44px;
     height: 44px;
     border-radius: 50%;
     border: 1px solid currentColor;
     cursor: pointer;
   }
-  #motion svg { margin: auto }
+  .controls svg { margin: auto }
+  #sound[aria-pressed="false"] path:last-child,
+  #sound[aria-pressed="true"] path:nth-child(2),
   #motion.paused path:first-child, #motion:not(.paused) path:last-child { display: none }
-  #motion:focus-visible { outline: 3px solid white; box-shadow: 0 0 0 8px #113c96 }
+  .controls button:focus-visible { outline: 3px solid white; box-shadow: 0 0 0 8px #113c96 }
   .brand { margin-right: auto; justify-content: center; width: 44px }
   .brand img { filter: brightness(.45) }
   :global([data-theme="dark"]) .brand img { filter: brightness(0) invert(1) }
@@ -309,7 +321,7 @@ import ThemeToggle from "./ThemeToggle.astro";
     outline: 3px solid white;
     box-shadow: 0 0 0 8px #113c96;
   }
-  @container (width < 60rem) {
+  @container (width < 65rem) {
     header nav { display: none }
   }
   @media (700px <= width < 840px) {

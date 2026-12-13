@@ -70,3 +70,8 @@ pointer and keyboard at 1512 × 982. Check that changing the theme preserves the
 lamp setting and that the journal and monitor still navigate. Pause and resume
 the room, scroll past it, and switch tabs. Reduced motion should leave the room
 still and all three objects usable without transitions.
+
+Room sounds start muted on each page load. Enable the speaker in the header to
+hear the lamp latch and the retro computer’s power switch. Both clicks are short
+Web Audio effects triggered only by activation. The cat and ambient motion stay
+silent. Check that pointer hover leaves the artwork clear and Tab shows focus.
