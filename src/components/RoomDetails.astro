@@ -1,0 +1,206 @@
+<button type="button" class="lamp" aria-label="Desk lamp" aria-pressed="true" hidden>
+  <svg class="hint" viewBox="0 0 24 24" aria-hidden="true">
+    <rect width="24" height="24" fill="transparent" stroke="none" pointer-events="all"/>
+    <path d="M11 1h2v5h2v3h3v2h4v2h-4v2h-3v3h-2v5h-2v-5H9v-3H6v-2H2v-2h4V9h3V6h2z"/>
+  </svg>
+</button>
+<button type="button" class="cat" aria-label="Cat awake" aria-pressed="false" hidden>
+  <svg class="hint" viewBox="0 0 24 24" aria-hidden="true">
+    <rect width="24" height="24" fill="transparent" stroke="none" pointer-events="all"/>
+    <path d="M2 12h9v3H9v2H7v2h4v3H2v-3h2v-2h2v-2H2zM12 1h10v3h-2v2h-2v2h-2v1h6v3H12V9h2V7h2V5h2V4h-6z"/>
+  </svg>
+  <!-- Trace the eyelids in each composition. The desktop cat tilts its head. -->
+  <svg class="eyes wide" viewBox="0 0 210 120" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#291912" d="M138 65h6v1h3v1h2v2h2v3h1v5h-6v-1h-4v-2h-2v-3h-1v-3h-1z M165 81v-5h2v-2h3v-2h12v2h-2v3h-2v2h-4v1h-5v1z"/>
+    <path fill="#bd813a" d="M141 68h2v5h-2z M148 71h2v4h-2z M168 76h3v3h-4v-2h1z M176 74h3v2h-1v1h-2z"/>
+    <path fill="#f5ce79" d="M142 73h3v2h-3z M148 74h2v1h-2z M169 78h2v1h-2z M175 77h2v1h-2z"/>
+    <path fill="#fff5db" d="M143 68h2v2h-2z M171 74h2v2h-2z"/>
+  </svg>
+  <svg class="eyes portrait" viewBox="0 0 96 61" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#291912" d="M62 35h5v1h2v1h1v1h1v3h-5v-1h-2v-2h-1v-2h-1z M77 41v-3h1v-1h2v-1h6v1h-1v2h-2v1h-2v1z"/>
+    <path fill="#e3ac54" d="M64 37h1v2h-1z M68 38h1v1h1v1h-2z M78 39h2v1h-2z M82 38h2v1h-2z"/>
+    <path fill="#fff5db" d="M65 37h1v1h-1z M80 38h1v1h-1z"/>
+  </svg>
+  <svg class="heart" viewBox="0 0 210 120" aria-hidden="true" preserveAspectRatio="none">
+    <path fill="#fc6062" stroke="#541f28" stroke-width="3" d="M157 -25h10v5h5v-5h10v5h5v10h-5v5h-5v5h-5v5h-5v-5h-5v-5h-5v-5h-5v-10h5z"/>
+  </svg>
+</button>
+<button type="button" class="retro" aria-label="Retro computer" aria-pressed="false" hidden>
+  <svg class="hint" viewBox="0 0 24 24" aria-hidden="true">
+    <rect width="24" height="24" fill="transparent" stroke="none" pointer-events="all"/>
+    <path d="M10 2h4v10h-4zM5 5h2v4H5v7h3v2h8v-2h3V9h-2V5h2v2h3v10h-2v2h-2v2H6v-2H4v-2H2V7h3z"/>
+  </svg>
+  <svg class="screen" viewBox="0 0 32 24" aria-hidden="true">
+    <path fill="currentColor" d="M10 5h3v6h-3zm9 0h3v6h-3zM8 13h3v3H8zm13 0h3v3h-3zm-10 3h10v3H11z"/>
+  </svg>
+</button>
+
+<script>
+  const sound = document.querySelector<HTMLButtonElement>("#sound")!;
+  let audio: AudioContext | undefined;
+  let purr: AudioBufferSourceNode | undefined;
+  if (window.AudioContext) sound.hidden = false;
+
+  sound.addEventListener("click", () => {
+    const enable = sound.getAttribute("aria-pressed") !== "true";
+    if (enable) {
+      audio ??= new AudioContext();
+      void audio.resume();
+    } else {
+      purr?.stop();
+    }
+    sound.setAttribute("aria-pressed", String(enable));
+    sound.title = enable ? "Mute room sounds" : "Enable room sounds";
+  });
+
+  // One breath of softly pulsing, low-pass filtered noise. No ambient loop.
+  function wakePurr(context: AudioContext) {
+    const rate = context.sampleRate;
+    const buffer = context.createBuffer(1, Math.round(rate * .65), rate);
+    const samples = buffer.getChannelData(0);
+    let rumble = 0;
+    let phase = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const t = i / rate;
+      phase += (24 + 2 * Math.sin(t * 5)) / rate;
+      const pulse = (.5 + .5 * Math.cos(phase * 2 * Math.PI)) ** 3;
+      const breath = Math.sin(Math.PI * i / samples.length) * .35;
+      rumble += (Math.random() * 2 - 1 - rumble) * (1500 / rate);
+      samples[i] = breath * (.14 + pulse) * (.48 * rumble + .052 * Math.sin(phase * 8 * Math.PI));
+    }
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.connect(context.destination);
+    source.onended = () => {
+      if (purr === source) purr = undefined;
+    };
+    purr = source;
+    source.start();
+  }
+
+  // A spring switch has two impacts, the initial press and the latch catching.
+  function switchClick(on: boolean, computer: boolean, audio: AudioContext) {
+    const rate = audio.sampleRate;
+    const buffer = audio.createBuffer(1, Math.ceil(rate * .12), rate);
+    const samples = buffer.getChannelData(0);
+    const body = computer ? 430 : on ? 970 : 710;
+    function impact(delay: number, frequency: number, strength: number) {
+      const start = Math.round(delay * rate);
+      for (let i = start; i < samples.length; i++) {
+        const t = (i - start) / rate;
+        const snap = (Math.random() - .5) * Math.exp(-t * 620);
+        const thud = Math.sin(2 * Math.PI * frequency * t) * Math.exp(-t * 180);
+        samples[i] += strength * (snap + .48 * thud);
+      }
+    }
+    impact(0, body * 1.8, on ? .2 : .34);
+    impact(computer ? .052 : on ? .028 : .018, body, on ? .42 : .25);
+    const source = audio.createBufferSource();
+    source.buffer = buffer;
+    source.connect(audio.destination);
+    source.start();
+  }
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>(".desk button")) {
+    function update(on: boolean) {
+      button.setAttribute("aria-pressed", String(on));
+      if (button.classList.contains("cat")) button.title = on ? "Let the cat sleep" : "Wake the cat";
+      else button.title = `Turn ${on ? "off" : "on"} the ${button.getAttribute("aria-label")!.toLowerCase()}`;
+    }
+    update(button.getAttribute("aria-pressed") === "true");
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      const on = button.getAttribute("aria-pressed") !== "true";
+      update(on);
+      if (!audio || sound.getAttribute("aria-pressed") !== "true") return;
+      if (audio.state !== "running") void audio.resume();
+      if (button.classList.contains("cat")) {
+        purr?.stop();
+        if (on) wakePurr(audio);
+      } else {
+        switchClick(on, button.classList.contains("retro"), audio);
+      }
+    });
+  }
+</script>
+
+<style>
+  button {
+    position: absolute;
+    z-index: 2;
+    min-width: 44px;
+    min-height: 44px;
+    pointer-events: auto;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    border-radius: 12%;
+  }
+  button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 0;
+    box-shadow: 0 0 0 8px #113c96;
+  }
+  button > * { pointer-events: none }
+  .lamp { left: 25%; top: 45%; width: 8.6%; height: 12.5% }
+  :global([data-theme="light"]) .lamp[aria-pressed="true"]::before {
+    content: "";
+    position: absolute;
+    inset: 31% -75% -180%;
+    background: radial-gradient(ellipse 26% 14% at 50% 17%, #fffde2ed, #ffcc5766 48%, transparent),
+                radial-gradient(ellipse 50% 47% at 50% 62%, #ffbf494d, transparent);
+    pointer-events: none;
+  }
+  .cat { left: 2.2%; top: 74.4%; width: 13.9%; height: 12.2% }
+  .heart { width: 100%; height: 100%; overflow: visible }
+  .eyes { position: absolute; inset: 0; width: 100%; height: 100% }
+  :global([data-theme="dark"]) .eyes { filter: brightness(.55) }
+  .eyes.portrait { display: none }
+  .retro { left: 91.7%; top: 18%; width: 7.8%; height: 11.5% }
+  .screen {
+    position: absolute;
+    left: 14%; top: 17%;
+    width: 52%; height: 42%;
+    color: #c1ffd1;
+    background: #16433f;
+    box-shadow: inset 0 0 .5cqw #62f7b373, 0 0 .8cqw #66ffbf77;
+    border-radius: 12%;
+    transform: skewY(-3deg);
+  }
+  .hint, .heart { pointer-events: auto }
+  .hint {
+    position: absolute;
+    width: clamp(20px, 1.75cqw, 32px);
+    right: 0;
+    top: -12%;
+    fill: #ffe193;
+    stroke: #17233c;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    paint-order: stroke;
+    filter: drop-shadow(0 2px 1px #10172955);
+  }
+  .lamp[aria-pressed="false"] .hint { fill: #b8d9ef }
+  .cat .hint { right: 12%; top: -23%; fill: #fff1d1 }
+  .retro .hint { right: 12%; fill: #a9ffd6 }
+  button[aria-pressed="false"] :is(.eyes, .heart, .screen),
+  .cat[aria-pressed="true"] .hint { display: none }
+  @media (hover: hover) {
+    button:hover .hint { scale: 1.2; filter: brightness(1.2) drop-shadow(0 2px 1px #10172955) }
+    .cat[aria-pressed="true"]:hover .heart { filter: brightness(1.25) }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hint { transition: scale 150ms ease-out }
+    .retro[aria-pressed="true"] .screen { animation: startup 360ms ease-out }
+    @keyframes startup {
+      from { transform: scale(.15, .04) }
+      40% { transform: scale(1, .04) }
+    }
+  }
+  @media (width < 700px) {
+    .retro { display: none }
+    .lamp { left: 19%; top: 53%; width: 18%; height: 8.5% }
+    .cat { left: 2%; top: 80.8%; width: 24%; height: 7% }
+    .eyes.wide { display: none }
+    .eyes.portrait { display: block }
+  }
+</style>

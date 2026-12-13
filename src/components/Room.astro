@@ -1,6 +1,7 @@
 ---
 import "@fontsource-variable/caveat";
 import { profile } from "../data/profile";
+import RoomDetails from "./RoomDetails.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 ---
 
@@ -17,7 +18,22 @@ import ThemeToggle from "./ThemeToggle.astro";
         LinkedIn
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 13 13 3M3 3h10v10"/></svg>
       </a>
-      <ThemeToggle />
+      <div class="controls">
+        <button id="sound" type="button" aria-label="Room sounds" aria-pressed="false" title="Enable room sounds" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 9h4l5-4v14l-5-4H3z"/>
+            <path d="m16 10 5 5m0-5-5 5"/>
+            <path d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
+          </svg>
+        </button>
+        <button id="motion" type="button" aria-label="Pause room motion" title="Pause room motion" hidden>
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+            <path d="M4 3h3v12H4zm7 0h3v12h-3z"/>
+            <path d="M5 2v14l11-7z"/>
+          </svg>
+        </button>
+        <ThemeToggle />
+      </div>
     </header>
     <div class="welcome" id="welcome" tabindex="-1">
       <h1>{profile.greeting}</h1>
@@ -26,22 +42,37 @@ import ThemeToggle from "./ThemeToggle.astro";
   </div>
   <nav class="desk" aria-label="Explore the room">
     {["day", "night"].map(time => (
-      <picture class={time}>
-        <source media="(width <= 402px) and (resolution <= 1dppx)" srcset={`/computer-room/phone-${time}-402.webp`} />
-        <source media="(width < 700px)" srcset={`/computer-room/phone-${time}-804.webp`} />
-        <source media="(width <= 756px) and (resolution <= 1dppx)" srcset={`/computer-room/desktop-${time}-756.webp`} />
-        <img src={`/computer-room/desktop-${time}-1512.webp`} alt="" />
-      </picture>
+      <div class={time}>
+        <picture>
+          <source media="(width <= 402px) and (resolution <= 1dppx)" srcset={`/computer-room/phone-${time}-402.webp`} />
+          <source media="(width < 700px)" srcset={`/computer-room/phone-${time}-804.webp`} />
+          <source media="(width <= 756px) and (resolution <= 1dppx)" srcset={`/computer-room/desktop-${time}-756.webp`} />
+          <img src={`/computer-room/desktop-${time}-1512.webp`} alt="" />
+        </picture>
+        {time === "night" && <div class="unlit"></div>}
+      </div>
     ))}
+    <div class="breeze" aria-hidden="true">
+      {[1, 2].map(() => (
+        <svg viewBox="0 0 16 18" fill="currentColor">
+          <path d="M2 0h2v2h2v2h6v2h2v3h1v8h-5v-1H7v-1H5v-2H3V9H2V5h2V3H2z" fill="#324222"/>
+          <path d="M4 5h7v2h2v3h1v6h-3v-1H8v-1H6v-2H4z"/>
+          <path d="M4 5h2v2h2v2h2v2h2v3h-2v-2H8v-2H6V8H4z" fill="#ffdc79"/>
+        </svg>
+      ))}
+    </div>
+    <RoomDetails />
     {profile.destinations.map(({ href, label }) => (
-      <a href={href}>
-        <span>
-          {label}
-          <svg aria-hidden="true" viewBox="0 0 40 44" fill="currentColor">
-            <path d="M6 0Q4 24 27 35L18 37L37 42L30 24L29 32Q11 22 10 0Z"/>
-          </svg>
-        </span>
-      </a>
+      <div class:list={{ journal: href === "#about" }}>
+        <a href={href}>
+          <span>
+            {label}
+            <svg aria-hidden="true" viewBox="0 0 40 44" fill="currentColor">
+              <path d="M6 0Q4 24 27 35L18 37L37 42L30 24L29 32Q11 22 10 0Z"/>
+            </svg>
+          </span>
+        </a>
+      </div>
     ))}
   </nav>
 </div>
@@ -49,10 +80,40 @@ import ThemeToggle from "./ThemeToggle.astro";
 <script>
   // Keep a painted room visible if the other plate is still in flight.
   for (const image of document.querySelectorAll<HTMLImageElement>(".desk picture img")) {
-    const ready = () => image.parentElement?.classList.add("loaded");
+    const ready = () => {
+      const plate = image.closest<HTMLElement>(".day, .night")!;
+      plate.style.setProperty("--art", `url("${image.currentSrc}")`);
+      plate.classList.add("loaded");
+    };
     if (image.complete && image.naturalWidth) ready();
-    else image.addEventListener("load", ready, { once: true });
+    image.addEventListener("load", ready);
   }
+
+  const desk = document.querySelector<HTMLElement>(".desk")!;
+  const motion = document.querySelector<HTMLButtonElement>("#motion")!;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  let visible = false;
+  let paused = false;
+
+  function updateMotion() {
+    motion.hidden = reduced.matches;
+    motion.title = paused ? "Resume room motion" : "Pause room motion";
+    motion.setAttribute("aria-label", motion.title);
+    motion.classList.toggle("paused", paused);
+    desk.classList.toggle("moving", visible && !document.hidden && !paused && !reduced.matches);
+  }
+
+  motion.addEventListener("click", () => {
+    paused = !paused;
+    updateMotion();
+  });
+  reduced.addEventListener("change", updateMotion);
+  document.addEventListener("visibilitychange", updateMotion);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    updateMotion();
+  }).observe(desk);
+  updateMotion();
 </script>
 
 <style>
@@ -100,7 +161,25 @@ import ThemeToggle from "./ThemeToggle.astro";
     font-size: clamp(.9rem, 1.25cqw, 1.25rem);
     font-weight: 600;
   }
+  header nav a {
+    font: 700 clamp(1.3125rem, 1.8cqw, 2rem)/1 "Caveat Variable", cursive;
+    transform: rotate(-2deg);
+  }
+  header nav a + a { transform: rotate(1deg) }
   header a { min-height: 44px; gap: .25em }
+  .controls { display: flex; gap: clamp(6px, .8cqw, 12px) }
+  .controls button {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    cursor: pointer;
+  }
+  .controls svg { margin: auto }
+  #sound[aria-pressed="false"] path:last-child,
+  #sound[aria-pressed="true"] path:nth-child(2),
+  #motion.paused path:first-child, #motion:not(.paused) path:last-child { display: none }
+  .controls button:focus-visible { outline: 3px solid white; box-shadow: 0 0 0 8px #113c96 }
   .brand { margin-right: auto; justify-content: center; width: 44px }
   .brand img { filter: brightness(.45) }
   :global([data-theme="dark"]) .brand img { filter: brightness(0) invert(1) }
@@ -145,14 +224,14 @@ import ThemeToggle from "./ThemeToggle.astro";
     aspect-ratio: 1512 / 982;
     pointer-events: none;
   }
-  picture, picture img {
+  .day, .night, picture, picture img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
   }
   /* Fade only the top plate so the wall never bleeds through the furniture. */
-  .night { opacity: 0 }
+  .night { opacity: 0; --unlit: url(/computer-room/desktop-lamp-off.webp) }
   :global([data-theme="dark"]) .night { opacity: 1 }
   :global([data-theme="dark"]) .desk:not(:has(.night.loaded)) .day {
     filter: brightness(.32) saturate(.7);
@@ -169,6 +248,84 @@ import ThemeToggle from "./ThemeToggle.astro";
     }
     .desk:has(.day.loaded) .night.loaded { transition: opacity var(--lighting-time) ease-in-out }
   }
+  /* Reuse the selected plate in small feathered windows over the vine and flank.
+     Background position is relative to the space left after subtracting the window. */
+  @media (prefers-reduced-motion: no-preference) {
+    .loaded::before, .loaded::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      width: calc(var(--width) * 1%);
+      height: calc(var(--height) * 1%);
+      left: var(--x);
+      top: var(--y);
+      background: var(--art) no-repeat;
+      background-size: calc(10000% / var(--width)) calc(10000% / var(--height));
+      background-position: calc(var(--x) * 100 / (100 - var(--width))) calc(var(--y) * 100 / (100 - var(--height)));
+      mask-image: radial-gradient(ellipse closest-side, black 65%, transparent);
+      animation-play-state: paused;
+      animation-iteration-count: infinite;
+    }
+    .loaded::before {
+      --x: 17%; --y: 30%; --width: 7; --height: 15;
+      transform-origin: top;
+      animation-name: sway;
+      animation-duration: 8s;
+    }
+    .loaded::after {
+      --x: 1%; --y: 71%; --width: 10; --height: 15;
+      transform-origin: bottom;
+      animation-name: breathe;
+      animation-duration: 4.6s;
+    }
+    .moving .loaded::before, .moving:not(:has(:global(.cat[aria-pressed="true"]))) .loaded::after {
+      animation-play-state: running;
+    }
+    @keyframes sway {
+      30% { transform: rotate(1.4deg) }
+      72% { transform: rotate(-1.1deg) }
+    }
+    @keyframes breathe { 44% { transform: scaleY(1.025) } }
+  }
+  .day, .night { isolation: isolate }
+  .night:has(~ :global(.lamp[aria-pressed="false"])) .unlit {
+    position: absolute;
+    inset: 0;
+    background: var(--unlit) center / 100% 100%;
+  }
+  .breeze { display: none }
+  @media (prefers-reduced-motion: no-preference) {
+    .breeze {
+      position: absolute;
+      z-index: 1;
+      inset: 39% auto auto 20%;
+      --fall: 10cqw;
+      display: block;
+      pointer-events: none;
+    }
+    .breeze svg {
+      position: absolute;
+      width: clamp(16px, 1.45cqw, 26px);
+      color: #a3b833;
+      opacity: 0;
+      animation: drift 20s linear infinite paused;
+    }
+    .breeze svg + svg {
+      color: #da902d;
+      animation-delay: -10s;
+      scale: .78;
+    }
+    .moving .breeze svg { animation-play-state: running }
+    :global([data-theme="dark"]) .breeze { filter: brightness(.6) }
+    @keyframes drift {
+      0% { transform: rotate(5deg); opacity: 0 }
+      3% { opacity: .92 }
+      7% { transform: translate(-2.5cqw, calc(.23 * var(--fall))) rotate(85deg) scaleX(.65) }
+      15% { transform: translate(1cqw, calc(.54 * var(--fall))) rotate(-20deg) }
+      21% { transform: translate(-2cqw, calc(.77 * var(--fall))) rotate(75deg) scaleX(.55); opacity: .92 }
+      26%, 100% { transform: translate(-1cqw, var(--fall)) rotate(150deg); opacity: 0 }
+    }
+  }
   .desk a {
     position: absolute;
     z-index: 2;
@@ -177,8 +334,7 @@ import ThemeToggle from "./ThemeToggle.astro";
     min-height: 44px;
     border-radius: 6px;
     color: #132442;
-    font-size: max(1rem, 1.45cqw);
-    font-weight: 700;
+    font: 700 clamp(1.25rem, 2.1cqw, 2.5rem)/1 "Caveat Variable", cursive;
   }
   .desk a[href="#about"] {
     left: 21.16%; top: 70.26%; width: 18.06%; height: 10.08%;
@@ -188,37 +344,97 @@ import ThemeToggle from "./ThemeToggle.astro";
   }
   .desk span {
     position: absolute;
-    bottom: calc(100% + 1.25em);
-    left: 31%;
+    bottom: calc(100% + .86em);
+    left: 38%;
     transform: translateX(-50%) rotate(-3deg);
     white-space: nowrap;
-    padding: .35em .9em;
-    background: #ffedc9;
-    border: 2px solid #dfba83;
-    border-radius: 4px;
-    box-shadow: 0 3px 0 #93603e, 0 6px 8px #120f204d;
+    padding: .31em .64em .33em;
+    background: var(--paper, linear-gradient(160deg, #fff6d9, #ffe6b7));
+    border: 1px solid var(--rim, #c49b64);
+    border-radius: 2px 3px 5px 2px;
+    box-shadow: 0 2px 0 var(--edge, #bd8c54), 0 5px 5px #29160045;
   }
-  .desk svg {
+  .desk span::before {
+    content: "";
+    position: absolute;
+    top: -.18em;
+    left: 32%;
+    width: 36%;
+    height: .37em;
+    background: var(--tape, #efd092e0);
+    transform: rotate(4deg);
+    clip-path: polygon(0 0,100% 0,97% 25%,100% 52%,97% 70%,100% 100%,0 100%,3% 75%,0 50%,3% 28%);
+  }
+  .journal span::before { transform: rotate(-4deg) }
+  /* Clip the paper at the rear lamp strut, brass hinge and speaker.
+     The clip opens out below the note to keep the entire journal clickable. */
+  .journal {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    clip-path: polygon(21.4% 57.64%, 32.7% 57.64%, 32.7% 69%, 100% 69%,
+      100% 100%, 0 100%, 0 69%, 24.25% 69%, 24.25% 68.05%, 24.52% 67.75%,
+      24.66% 67.35%, 24.66% 66.42%, 24.2% 65.58%);
+  }
+  .journal a span { width: 12.2cqw; padding-inline: 0; text-align: center }
+  .desk span svg {
     position: absolute;
     top: 100%;
     left: 50%;
-    width: 1.68em;
-    color: #ffedc9;
+    width: 1.18em;
+    color: var(--arrow, #ffedc9);
     filter: drop-shadow(1px 2px 1px #17142a);
   }
   .desk [href="#experience"] span { left: 73%; transform: translateX(-50%) rotate(2deg) }
   .desk [href="#experience"] svg { left: 30%; transform: scaleX(-1) }
-  .desk a:is(:hover, :focus-visible) span { background: #fff9eb; text-decoration: underline }
+  /* At night the monitor lights the lower edge of its note. Only the
+     journal sits in the lamp beam, with a little reflected light when off. */
+  :global([data-theme="dark"]) .desk a {
+    color: #0a1426;
+    --paper: radial-gradient(ellipse at 38% 125%, #b7d3e9, #8797ac 85%);
+    --rim: #64788d;
+    --edge: #394b60;
+    --tape: #828995db;
+    --arrow: #b0cde6;
+  }
+  :global([data-theme="dark"]) .journal a {
+    --paper: radial-gradient(ellipse at 55% -20%, #fce1a7, #bb966b 95%);
+    --rim: #ae8050;
+    --edge: #754d34;
+    --tape: #daad6cdb;
+    --arrow: #d9af79;
+  }
+  :global([data-theme="dark"]) .desk:has(:global(.lamp[aria-pressed="false"])) .journal a {
+    --paper: linear-gradient(110deg, #87898d, #9d9fa5);
+    --rim: #61636d;
+    --edge: #373b49;
+    --tape: #777579db;
+    --arrow: #8c919d;
+  }
+  .desk a:is(:hover, :focus-visible) span {
+    background: var(--paper, #fff9eb);
+    text-decoration: underline;
+  }
   .desk a:focus-visible, .desk a:focus-visible span {
     outline: 3px solid white;
     box-shadow: 0 0 0 8px #113c96;
   }
-  @container (width < 60rem) {
+  @container (width < 70rem) and (width >= 65rem) {
+    header, header nav { column-gap: 1.45cqw }
+  }
+  @container (width < 65rem) {
     header nav { display: none }
   }
+  @media (width >= 700px) {
+    @container (width < 60rem) {
+      .journal { clip-path: none }
+      .journal a span { width: auto; padding-inline: .4em; left: 50%; bottom: 50%; transform: translate(-50%, 50%) }
+      .journal span svg { display: none }
+    }
+  }
   @media (width < 700px) {
-    /* Trim only the foreground below the journal on shorter screens. */
-    .room { --crop: clamp(-39cqw, 58svh - 109.9cqw, 0px) }
+    /* Keep the cat and its focus ring above the crop on shorter screens. */
+    .room { --crop: clamp(-21cqw, 58svh - 109.9cqw, 0px) }
     .room::after { height: calc(100cqw * 874 / 402 - 95.5cqw + var(--crop)) }
     .wall { min-height: min(95.5cqw, 44svh); padding-top: max(env(safe-area-inset-top), 4cqw) }
     header {
@@ -237,17 +453,38 @@ import ThemeToggle from "./ThemeToggle.astro";
       aspect-ratio: 402 / 874;
       bottom: var(--crop);
     }
+    .loaded::before { --x: 8.5%; --y: 20%; --width: 7; --height: 10 }
+    .loaded::after { --x: 0%; --y: 79%; --width: 17; --height: 8 }
+    .night { --unlit: url(/computer-room/phone-lamp-off.webp) }
     .desk a[href="#about"] { left: 10.7%; top: 70.48%; width: 36.57%; height: 7.21% }
     .desk a[href="#experience"] { left: 40.05%; top: 54.35%; width: 53.73%; height: 13.04% }
-    .desk a { font-size: max(1rem, 4.4cqw) }
-    @container (width < 20rem) {
+    .breeze { inset: 26% auto auto 10%; --fall: 46cqw }
+    .desk a { font-size: clamp(1.31rem, 6.1cqw, 2rem) }
+    .desk span { padding: .24em .54em; bottom: calc(100% + .82em) }
+    .journal {
+      clip-path: polygon(11.4% 61.55%, 40% 61.55%, 40% 64.55%, 32.8% 64.55%, 32% 64.95%, 32% 69%, 100% 69%,
+        100% 100%, 0 100%, 0 69%, 18.4% 69%, 18.4% 67.55%, 17.2% 66.9%);
+    }
+    .journal a span {
+      left: 34.4%;
+      width: 26cqw;
+      font-size: 5.4cqw;
+      letter-spacing: -.045em;
+      padding-inline: 0;
+      transform: translateX(-50%) rotate(2deg);
+      bottom: calc(100% + 1.52em);
+    }
+    .journal span svg { width: 1.65em }
+    @container (width < 22rem) {
+      .journal { clip-path: none }
+      .journal a span { width: auto; font-size: inherit }
       .desk a span, .desk [href="#experience"] span {
         left: 50%;
         bottom: 50%;
         transform: translate(-50%, 50%);
         padding: .2em .4em;
       }
-      .desk svg { display: none }
+      .desk span svg { display: none }
       .welcome { width: 76%; margin-inline: auto }
     }
   }
