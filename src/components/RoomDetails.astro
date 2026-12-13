@@ -56,7 +56,7 @@
   // One breath of softly pulsing, low-pass filtered noise. No ambient loop.
   function wakePurr(context: AudioContext) {
     const rate = context.sampleRate;
-    const buffer = context.createBuffer(1, Math.round(rate * 1.25), rate);
+    const buffer = context.createBuffer(1, Math.round(rate * .65), rate);
     const samples = buffer.getChannelData(0);
     let rumble = 0;
     let phase = 0;
@@ -64,7 +64,7 @@
       const t = i / rate;
       phase += (24 + 2 * Math.sin(t * 5)) / rate;
       const pulse = (.5 + .5 * Math.cos(phase * 2 * Math.PI)) ** 3;
-      const breath = Math.sin(Math.PI * i / samples.length) * (.73 - .27 * Math.cos(10 * t));
+      const breath = Math.sin(Math.PI * i / samples.length) * .35;
       rumble += (Math.random() * 2 - 1 - rumble) * (1500 / rate);
       samples[i] = breath * (.14 + pulse) * (.48 * rumble + .052 * Math.sin(phase * 8 * Math.PI));
     }

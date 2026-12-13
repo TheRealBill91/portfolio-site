@@ -349,10 +349,10 @@ import ThemeToggle from "./ThemeToggle.astro";
     transform: translateX(-50%) rotate(-3deg);
     white-space: nowrap;
     padding: .31em .64em .33em;
-    background: linear-gradient(160deg, #fff6d9, #ffe6b7);
-    border: 1px solid #c49b64;
+    background: var(--paper, linear-gradient(160deg, #fff6d9, #ffe6b7));
+    border: 1px solid var(--rim, #c49b64);
     border-radius: 2px 3px 5px 2px;
-    box-shadow: 0 2px 0 #bd8c54, 0 5px 5px #29160045;
+    box-shadow: 0 2px 0 var(--edge, #bd8c54), 0 5px 5px #29160045;
   }
   .desk span::before {
     content: "";
@@ -361,7 +361,7 @@ import ThemeToggle from "./ThemeToggle.astro";
     left: 32%;
     width: 36%;
     height: .37em;
-    background: #efd092e0;
+    background: var(--tape, #efd092e0);
     transform: rotate(4deg);
     clip-path: polygon(0 0,100% 0,97% 25%,100% 52%,97% 70%,100% 100%,0 100%,3% 75%,0 50%,3% 28%);
   }
@@ -382,12 +382,39 @@ import ThemeToggle from "./ThemeToggle.astro";
     top: 100%;
     left: 50%;
     width: 1.18em;
-    color: #ffedc9;
+    color: var(--arrow, #ffedc9);
     filter: drop-shadow(1px 2px 1px #17142a);
   }
   .desk [href="#experience"] span { left: 73%; transform: translateX(-50%) rotate(2deg) }
   .desk [href="#experience"] svg { left: 30%; transform: scaleX(-1) }
-  .desk a:is(:hover, :focus-visible) span { background: #fff9eb; text-decoration: underline }
+  /* At night the monitor lights the lower edge of its note. Only the
+     journal sits in the lamp beam, with a little reflected light when off. */
+  :global([data-theme="dark"]) .desk a {
+    color: #0a1426;
+    --paper: radial-gradient(ellipse at 38% 125%, #b7d3e9, #8797ac 85%);
+    --rim: #64788d;
+    --edge: #394b60;
+    --tape: #828995db;
+    --arrow: #b0cde6;
+  }
+  :global([data-theme="dark"]) .journal a {
+    --paper: radial-gradient(ellipse at 55% -20%, #fce1a7, #bb966b 95%);
+    --rim: #ae8050;
+    --edge: #754d34;
+    --tape: #daad6cdb;
+    --arrow: #d9af79;
+  }
+  :global([data-theme="dark"]) .desk:has(:global(.lamp[aria-pressed="false"])) .journal a {
+    --paper: linear-gradient(110deg, #87898d, #9d9fa5);
+    --rim: #61636d;
+    --edge: #373b49;
+    --tape: #777579db;
+    --arrow: #8c919d;
+  }
+  .desk a:is(:hover, :focus-visible) span {
+    background: var(--paper, #fff9eb);
+    text-decoration: underline;
+  }
   .desk a:focus-visible, .desk a:focus-visible span {
     outline: 3px solid white;
     box-shadow: 0 0 0 8px #113c96;
